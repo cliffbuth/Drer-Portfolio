@@ -1,0 +1,27 @@
+/* Intro: telón azul, firma, portadas girando */
+/* ================= intro ================= */
+@font-face { font-family: "Funnel Display"; font-style: normal; font-weight: 800; font-display: swap; src: url("../assets/fonts/funnel-display-800-latin.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+.intro { position: fixed; inset: 0; z-index: 60; color: var(--pink); --chunky: "Funnel Display", "Figtree", system-ui, sans-serif; }
+.intro.done { pointer-events: none; }
+/* telón azul mate: color plano + grano fino, sin brillo */
+.telon { position: absolute; inset: 0; background: var(--grain), radial-gradient(120% 90% at 50% 40%, #0b3596, #09318d 55%, #072a7a); }
+.sig { position: absolute; left: 50%; top: 42%; transform: translate(-50%, -50%); width: min(78vw, 640px); overflow: visible; z-index: 2; }
+.sig text { font-family: var(--script); font-size: 220px; fill: transparent; stroke: var(--pink); stroke-width: 2.6; stroke-dasharray: 1200; stroke-dashoffset: 1200; transition: fill .5s, stroke .5s; }
+.sig.write text { animation: write 2.1s cubic-bezier(.35,.15,.25,1) forwards, fillin .8s 1.6s forwards; }
+.sig.ink text { animation: none; stroke-dashoffset: 0; stroke-width: .4; fill: var(--blue); stroke: var(--blue); }
+@keyframes write { to { stroke-dashoffset: 0; } }
+@keyframes fillin { to { fill: #eed2e2; stroke-width: .4; } }
+.lema { position: absolute; left: 0; right: 0; bottom: clamp(84px, 15vh, 150px); margin: 0; text-align: center; white-space: pre-line; font-family: var(--chunky); font-weight: 800; font-size: clamp(28px, 4.3vw, 62px); line-height: .98; letter-spacing: -.012em; text-transform: uppercase; color: var(--pink); }
+.lema:not(:empty)::after { content: ""; display: inline-block; width: .38em; height: .74em; margin-left: .08em; background: currentColor; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+.carga { position: absolute; right: clamp(18px, 4vw, 44px); bottom: 28px; display: flex; align-items: center; gap: 12px; font-family: var(--chunky); font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; }
+.carga i { position: relative; width: clamp(64px, 9vw, 120px); height: 2px; background: rgba(238,210,226,.22); overflow: hidden; }
+.carga i::after { content: ""; position: absolute; inset: 0; background: var(--pink); transform: scaleX(var(--p, 0)); transform-origin: left; }
+.carga b { min-width: 3ch; text-align: right; font-weight: inherit; }
+.skip { position: absolute; left: clamp(18px, 4vw, 44px); bottom: 26px; font: inherit; font-size: 15px; color: var(--pink); background: none; border: 0; border-bottom: 1px solid rgba(238,210,226,.45); padding: 0 0 2px; cursor: pointer; }
+.skip:hover { border-bottom-color: var(--pink); }
+.skip:focus-visible { outline: 2px solid var(--pink); outline-offset: 4px; }
+.intro .fade { transition: opacity .35s; }
+.orbit { position: absolute; left: 50%; top: 44%; width: 0; height: 0; transform-style: preserve-3d; perspective: 1000px; }
+.ocover { position: absolute; width: calc(var(--s) * 170px); height: calc(var(--s) * 245px); --cw: calc(var(--s) * 170px); left: calc(var(--s) * -85px); top: calc(var(--s) * -122px); box-shadow: 0 22px 46px -8px rgba(0,0,0,.42); opacity: 0; }
+

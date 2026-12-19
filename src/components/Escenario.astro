@@ -1,0 +1,16 @@
+---
+// Velo, vista del libro en la pared, lector tipo libro y zoom de capturas.
+---
+<div class="veil" id="veil"></div>
+<section class="stage" id="stage" role="dialog" aria-modal="true" aria-labelledby="ptitle" hidden>
+  <div class="stage-bar"><a class="back-link" id="back" href="#">← Volver al estante</a></div>
+  <div class="hero">
+    <div class="ptxt" id="ptxt"></div>
+    <div class="area" id="area"><div class="mount" id="mount"></div></div>
+  </div>
+  <div class="reader" id="reader" hidden>
+    <div class="rctl" id="rctl"><button type="button" id="rprev" aria-label="Página anterior">←</button><span id="rcount" aria-live="polite"></span><button type="button" id="rnext" aria-label="Página siguiente">→</button></div>
+  </div>
+  <div class="zoom" id="zoom" hidden></div>
+</section>
+<div id="flyer"><div class="flywrap" id="flywrap"></div></div>
