@@ -72,12 +72,18 @@ function lean(slot) {
   });
 }
 function preload(id) { BOOKS[id].pages.forEach(p => { if (p[0] === 'pic') new Image().src = p[1]; }); }
+// la libreta va a la izquierda del bonsái y los proyectos a la derecha; cada grupo lleva su rótulo en la repisa
+const bonsaiEl = document.getElementById('bonsai');
+const grupo = (cls, rotulo) => { const g = document.createElement('div'); g.className = 'grupo ' + cls; g.innerHTML = `<span class="rotulo">${rotulo}</span>`; return g; };
+const gSobre = grupo('g-sobre', 'Sobre mí'), gProy = grupo('g-proy', 'Proyectos');
+items.insertBefore(gSobre, bonsaiEl); items.appendChild(gProy);
 ORDER.forEach(id => {
   const b = BOOKS[id], slot = document.createElement('div'); slot.className = 'slot'; slot.dataset.id = id;
   slot.style.cssText = `--w:${b.w}px;--h:${b.h}px;--d:${b.d}px`;
   const el = bookEl(id);
   el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Abrir ${b.tag}`);
-  const open = () => { if (!cur) location.hash = 'libro/' + id; };
+  // en el estante lo saca a la pared; ya en la pared, el mismo clic lo abre
+  const open = () => { if (!cur) location.hash = 'libro/' + id; else if (cur === id && !reading && stage.classList.contains('text-in')) go(`#libro/${id}/leer`); };
   el.addEventListener('click', open);
   el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
   slot.addEventListener('pointerenter', e => { if (e.pointerType === 'mouse') peek(id); });
@@ -87,9 +93,9 @@ ORDER.forEach(id => {
   slot.appendChild(el);
   slot.insertAdjacentHTML('afterbegin', '<div class="shadow-w"></div>');
   slot.insertAdjacentHTML('beforeend', '<div class="shadow-b"></div>');
-  items.appendChild(slot);
+  (b.note ? gSobre : gProy).insertBefore(slot, (b.note ? gSobre : gProy).querySelector('.rotulo'));
 });
-items.insertAdjacentHTML('beforeend', '<div class="bookend" aria-hidden="true"></div>');
+gProy.insertBefore(Object.assign(document.createElement('div'), { className: 'bookend', ariaHidden: 'true' }), gProy.querySelector('.rotulo'));
 if (matchMedia('(hover: none)').matches) document.querySelector('.hint').textContent = 'Toca un libro para abrirlo';
 
 /* =========================================================
@@ -337,6 +343,14 @@ rnext.onclick = () => pf && pf.flipNext();
 function openZoom(src, alt) { const im = zoom.querySelector('img'); im.src = src; im.alt = alt; zoom.hidden = false; zoom.tabIndex = -1; zoom.focus(); }
 zoom.onclick = () => { zoom.hidden = true; };
 reader.addEventListener('click', e => { const z = e.target.closest('[data-zoom]'); if (z) openZoom(z.dataset.zoom, z.dataset.alt); });
+// un clic afuera del libro abierto lo cierra; si el clic empezó en el libro (arrastrar una hoja) no cuenta
+const insideBook = t => t.closest('.rbook, .rctl, .stage-bar, .zoom');
+let downOutside = false;
+stage.addEventListener('pointerdown', e => { downOutside = reading && !insideBook(e.target); });
+stage.addEventListener('click', e => {
+  if (!reading || !pf || !downOutside || insideBook(e.target)) return;
+  downOutside = false; go(`#libro/${cur}`);
+});
 
 /* ---------- rutas: #libro/sas es la pared, #libro/sas/leer el libro abierto ---------- */
 let chain = Promise.resolve();

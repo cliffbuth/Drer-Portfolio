@@ -40,6 +40,9 @@ body.presenting .ui { opacity: 0; pointer-events: none; }
 .mount { transform-origin: 0 0; }
 .mount > .book, .flywrap > .book { position: absolute; }
 .loose { transition: none !important; cursor: default !important; }
+.mount > .book.loose { cursor: pointer !important; }   /* en la pared, un clic abre el libro */
+body.reading .ptxt { pointer-events: none; }   /* el texto oculto detrás del libro abierto no recibe clics */
+body.reading .stage { cursor: pointer; } body.reading .rbook, body.reading .rctl, body.reading .stage-bar { cursor: auto; }   /* afuera del libro abierto, un clic lo cierra */
 #flyer { position: fixed; inset: 0; z-index: 33; pointer-events: none; }
 
 /* ================= el libro abierto ================= */
