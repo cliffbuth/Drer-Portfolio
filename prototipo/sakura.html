@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prototipo sakura · Dilan Escobar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@500;600&family=Zen+Kaku+Gothic+New:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --ink: #33262d;
+  --washi: #fbf8f4;
+  --coral: #ed565d;
+  --u: calc(100vw / 1440);
+  --pbg: #f6d9dc;
+  --serif: "Shippori Mincho B1", "Hiragino Mincho ProN", Georgia, serif;
+  --sans: "Zen Kaku Gothic New", system-ui, sans-serif;
+  --ease: cubic-bezier(.77,0,.18,1);
+  --out: cubic-bezier(.16,1,.3,1);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; }
+body { background: var(--pbg); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--coral); outline-offset: 3px; border-radius: 6px; }
+
+/* ---------- chrome ---------- */
+.logo { position: fixed; left: calc(42 * var(--u)); top: calc(34 * var(--u)); z-index: 75; display: flex; align-items: center; gap: calc(12 * var(--u)); }
+.hanko { width: calc(44 * var(--u)); height: calc(44 * var(--u)); min-width: 36px; min-height: 36px; border-radius: 9px; background: var(--coral); color: var(--washi); display: grid; place-items: center; font-family: var(--serif); font-weight: 600; font-size: clamp(14px, calc(17 * var(--u)), 18px); letter-spacing: .02em; box-shadow: inset 0 0 0 3px var(--coral), inset 0 0 0 4px rgba(255,255,255,.55); transform: rotate(-4deg); }
+.wordmark { font-family: var(--serif); font-weight: 500; font-size: clamp(17px, calc(23 * var(--u)), 26px); line-height: .9; letter-spacing: -.01em; }
+.burger { position: fixed; right: calc(42 * var(--u)); top: calc(34 * var(--u)); z-index: 80; width: max(48px, calc(58 * var(--u))); aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; }
+.burger::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: var(--ink); transform: scale(0); transition: transform .5s var(--ease); }
+.burger span { position: absolute; left: 28%; width: 44%; height: 2px; background: var(--ink); border-radius: 2px; transition: transform .5s var(--ease), opacity .3s, background .5s; }
+.burger span:nth-child(1) { transform: translateY(-7px); }
+.burger span:nth-child(3) { transform: translateY(7px); }
+.menu-open .burger::before { transform: scale(1); }
+.menu-open .burger span { background: var(--washi); }
+.menu-open .burger span:nth-child(1) { transform: rotate(45deg) scaleX(.6); }
+.menu-open .burger span:nth-child(2) { opacity: 0; }
+.menu-open .burger span:nth-child(3) { transform: rotate(-45deg) scaleX(.6); }
+.foot { position: fixed; left: calc(46 * var(--u)); bottom: calc(32 * var(--u)); z-index: 60; display: flex; gap: calc(44 * var(--u)); font-size: clamp(12px, calc(13 * var(--u)), 14px); font-weight: 500; transition: opacity .5s; }
+.foot a:hover, .foot button:hover { text-decoration: underline; text-underline-offset: 4px; }
+.tate { position: fixed; right: calc(48 * var(--u)); top: 50%; transform: translateY(-50%); writing-mode: vertical-rl; font-family: var(--serif); font-size: clamp(12px, calc(14 * var(--u)), 15px); letter-spacing: .4em; opacity: .55; z-index: 5; pointer-events: none; transition: opacity .5s; }
+
+/* ---------- stage ---------- */
+.stage { position: fixed; inset: 0; overflow: hidden; cursor: grab; touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.is-grabbing .stage { cursor: grabbing; }
+.stage__bg { position: absolute; inset: 0; background: var(--pbg); }
+.card { position: absolute; left: 0; top: 0; width: 100vw; height: 100vh; transform-origin: 0 0; visibility: hidden; border-radius: 0; }
+.obj, .shadow, .title { position: absolute; left: 0; top: 0; will-change: transform; }
+.obj svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.shadow { border-radius: 50%; background: rgba(51,38,45,.2); filter: blur(14px); }
+.title { font-family: var(--serif); font-weight: 500; line-height: 1.02; letter-spacing: -.025em; text-align: center; white-space: nowrap; pointer-events: none; }
+.title span { display: block; }
+.petals { position: absolute; inset: 0; pointer-events: none; }
+
+/* ---------- home UI ---------- */
+.tabs { position: fixed; left: calc(46 * var(--u)); top: 50%; transform: translateY(-50%); z-index: 30; padding-left: calc(24 * var(--u)); display: grid; gap: calc(18 * var(--u)); }
+.tabs__bar { position: absolute; left: 0; top: 0; width: 2px; height: 100px; background: rgba(51,38,45,.18); transform-origin: 0 0; }
+.tabs__line { position: absolute; inset: 0; background: var(--ink); transform-origin: 0 0; transform: scaleY(0); }
+.tab { display: flex; align-items: baseline; gap: calc(12 * var(--u)); font-size: clamp(14px, calc(19 * var(--u)), 20px); font-weight: 500; opacity: .72; transition: opacity .4s; text-align: left; }
+.tab small { font-family: var(--serif); font-size: clamp(11px, calc(13 * var(--u)), 14px); opacity: .8; width: 1.2em; }
+.tab.on, .tab:hover { opacity: 1; }
+.pause { margin-top: calc(14 * var(--u)); font-size: clamp(12px, calc(13 * var(--u)), 14px); opacity: .6; text-align: left; }
+.pause:hover { opacity: 1; }
+.discover { position: fixed; z-index: 30; left: calc(58vw - 120 * var(--u)); top: calc(70vh - 33 * var(--u)); height: max(52px, calc(64 * var(--u))); padding: 0 calc(36 * var(--u)); min-width: 220px; justify-content: center; display: inline-flex; align-items: center; gap: 14px; border-radius: 999px; background: var(--ink); color: var(--washi); font-weight: 500; font-size: clamp(15px, calc(17 * var(--u)), 18px); box-shadow: 0 calc(18 * var(--u)) calc(40 * var(--u)) rgba(51,38,45,.2); transition: transform .5s var(--out), box-shadow .5s; }
+.discover svg { width: 24px; transition: transform .5s var(--out); }
+.discover:hover { transform: translateY(-3px); }
+.discover:hover svg { transform: translateX(6px); }
+.discover:active { transform: translateY(1px) scale(.98); }
+
+/* ---------- detail page ---------- */
+.page { position: fixed; inset: 0; z-index: 20; overflow-y: auto; visibility: hidden; overscroll-behavior: contain; }
+.page.show { visibility: visible; }
+.page__hero { padding: calc(64vh + 48 * var(--u)) 24px calc(110 * var(--u)); text-align: center; }
+.page__hero > * { max-width: 620px; margin-inline: auto; }
+.label { font-size: 13px; font-weight: 500; letter-spacing: .08em; opacity: .7; }
+.page h1 { font-family: var(--serif); font-weight: 500; font-size: clamp(30px, calc(44 * var(--u)), 48px); letter-spacing: -.02em; margin: 10px auto 22px; line-height: 1.1; }
+.page p { font-size: clamp(15px, calc(17 * var(--u)), 18px); line-height: 1.8; }
+.rise { opacity: 0; transform: translateY(30px); }
+.rise.in { opacity: 1; transform: none; transition: opacity 1s var(--out), transform 1s var(--out); }
+.band { margin: 0 6vw; height: 80vh; border-radius: 22px; display: grid; place-items: center; overflow: hidden; position: relative; }
+.band img { max-width: 78%; max-height: 82%; border-radius: 14px; box-shadow: 0 30px 70px rgba(51,38,45,.22); }
+.band img.tel { max-width: 32%; }
+.info { padding: calc(130 * var(--u)) 24px calc(140 * var(--u)); text-align: center; position: relative; }
+.info h2, .ask h2 { font-family: var(--serif); font-weight: 500; font-size: clamp(28px, calc(38 * var(--u)), 42px); margin: 0 0 24px; letter-spacing: -.02em; }
+.info ul { list-style: none; padding: 0; margin: 0; font-size: clamp(16px, calc(18 * var(--u)), 19px); line-height: 2; }
+.info ul li::before { content: "❀ "; color: var(--coral); }
+.info .floater { position: absolute; left: calc(150 * var(--u)); top: 18%; width: 12vw; }
+.ask { padding: 40px 24px 110px; text-align: center; }
+.pill { display: inline-flex; align-items: center; gap: 12px; height: 58px; padding: 0 32px; border-radius: 999px; background: var(--ink); color: var(--washi); font-weight: 500; margin-top: 18px; transition: transform .5s var(--out); }
+.pill:hover { transform: translateY(-3px); }
+.others { position: relative; padding: 20px 24px 160px; display: flex; justify-content: center; gap: calc(36 * var(--u)); flex-wrap: wrap; }
+.others::before { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 62%; background: rgba(51,38,45,.06); }
+.ocard { position: relative; width: calc(300 * var(--u)); min-width: 220px; aspect-ratio: 300 / 420; border-radius: 18px; overflow: hidden; transition: transform 1s var(--out); }
+.ocard:hover { transform: translateY(-10px); }
+.ocard .o-art { position: absolute; inset: 8% 8% 26%; transition: transform 1s var(--out); }
+.ocard:hover .o-art { transform: scale(1.05); }
+.ocard .o-art svg { width: 100%; height: 100%; }
+.ocard .o-name { position: absolute; left: 22px; bottom: 26px; font-family: var(--serif); font-size: 22px; font-weight: 500; text-align: left; line-height: 1.15; }
+.ocard .o-go { position: absolute; right: 18px; bottom: 18px; width: 46px; height: 46px; border-radius: 50%; background: var(--ink); color: var(--washi); display: grid; place-items: center; }
+
+/* ---------- menu ---------- */
+.menu { position: fixed; inset: 0; z-index: 70; background: var(--washi); clip-path: circle(0 at 100% 0); visibility: hidden; }
+.menu.open { visibility: visible; }
+.menu__preview { position: absolute; left: calc(200 * var(--u)); top: 24vh; width: calc(340 * var(--u)); height: 50vh; border-radius: 18px; overflow: hidden; }
+.menu__preview > div { position: absolute; inset: 0; opacity: 0; transition: opacity .6s; display: grid; place-items: center; }
+.menu__preview > div.on { opacity: 1; }
+.menu__preview svg { width: 82%; height: 70%; }
+.menu__links { position: absolute; left: calc(680 * var(--u)); top: 28vh; display: grid; gap: 3.4vh; }
+.menu__links a { font-family: var(--serif); font-size: clamp(30px, calc(46 * var(--u)), 50px); font-weight: 500; display: flex; align-items: baseline; gap: 14px; transition: transform .4s var(--out); }
+.menu__links a small { font-family: var(--sans); font-size: 13px; opacity: .6; }
+.menu__links a:hover { transform: translateX(10px); }
+.menu__items { position: absolute; left: calc(1060 * var(--u)); top: 26vh; display: grid; gap: 16px; }
+.menu__items button { display: flex; align-items: center; gap: 14px; font-size: 17px; opacity: .65; text-align: left; }
+.menu__items button:hover, .menu__items button.on { opacity: 1; font-weight: 500; }
+.menu__items .th { width: 58px; height: 58px; border-radius: 10px; display: grid; place-items: center; }
+.menu__items .th svg { width: 80%; height: 80%; }
+.menu .m-rise { opacity: 0; transform: translateY(30px); }
+.menu.shown .m-rise { opacity: 1; transform: none; transition: opacity .9s var(--out), transform .9s var(--out); }
+
+/* ---------- intro ---------- */
+.intro { position: fixed; inset: 0; z-index: 95; background: var(--washi); transition: opacity .8s; }
+.intro canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.intro__bar { position: absolute; left: 0; top: 0; height: 3px; width: 100%; background: var(--coral); transform-origin: 0 0; transform: scaleX(0); }
+.intro__word { position: absolute; left: 0; right: 0; top: 12vh; text-align: center; font-family: var(--serif); font-weight: 500; font-size: clamp(54px, calc(130 * var(--u)), 150px); letter-spacing: -.02em; }
+.intro__word span { display: inline-block; opacity: 0; transform: translateY(40px); transition: opacity .9s var(--out), transform .9s var(--out); }
+.intro__word.in span { opacity: 1; transform: none; }
+.intro__word.out span { opacity: 0; transform: translateY(-30px); transition: opacity .4s ease-in, transform .4s ease-in; }
+.intro__skip { position: absolute; left: 50%; bottom: calc(46 * var(--u) + 10px); transform: translateX(-50%); display: grid; justify-items: center; gap: 10px; }
+.intro__skip .count { font-variant-numeric: tabular-nums; font-size: 14px; }
+.intro__skip button { height: 52px; padding: 0 28px; border-radius: 999px; background: var(--ink); color: var(--washi); font-weight: 500; }
+.intro.gone { opacity: 0; pointer-events: none; }
+
+/* ---------- phones ---------- */
+@media (max-width: 820px) and (min-aspect-ratio: 0/1) and (orientation: portrait) {
+  :root { --u: calc(100vw / 390); }
+  .tabs { left: 0; right: 0; top: auto; bottom: 21vh; transform: none; padding: 0 16px; display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 16px; }
+  .tabs__bar, .tab small, .tate { display: none; }
+  .tab { font-size: 14px; }
+  .pause { margin: 0; font-size: 13px; }
+  .discover { left: 50%; transform: translateX(-50%); top: auto; bottom: 9vh; }
+  .discover:hover { transform: translateX(-50%) translateY(-3px); }
+  .foot { gap: 18px; left: 20px; bottom: 14px; font-size: 12px; }
+  .menu__preview { display: none; }
+  .menu__links { left: 24px; top: 15vh; }
+  .menu__items { left: 24px; right: 24px; top: auto; bottom: 8vh; grid-template-columns: repeat(4, 1fr); font-size: 11px; }
+  .menu__items button { flex-direction: column; font-size: 11px; gap: 6px; text-align: center; }
+  .band img { max-width: 92%; }
+  .band img.tel { max-width: 62%; }
+  .band { height: 70vw; margin: 0 16px; }
+  .info .floater { position: static; display: block; margin: 0 auto 20px; width: 30vw; }
+  .page__hero { padding-top: calc(104vw + 40px); }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition-duration: 0s !important; }
+}
+</style>
+</head>
+<body>
+
+<div class="intro" id="intro" aria-hidden="true">
+  <canvas id="introCanvas"></canvas>
+  <div class="intro__bar" id="introBar"></div>
+  <div class="intro__word" id="introWord"></div>
+  <div class="intro__skip"><span class="count" id="introCount">00:07</span><button type="button" id="skip">Saltar intro →</button></div>
+</div>
+
+<a class="logo" href="#/" aria-label="Dilan Escobar, inicio"><span class="hanko" aria-hidden="true">DE</span><span class="wordmark">dilan<br>escobar</span></a>
+<button class="burger" id="burger" type="button" aria-label="Abrir menú" aria-expanded="false"><span></span><span></span><span></span></button>
+<p class="tate" aria-hidden="true">桜 · ウェブ制作 · 2026</p>
+
+<div class="stage" id="stage">
+  <div class="stage__bg" id="stageBg"></div>
+  <div class="card" id="card"></div>
+  <div class="petals" id="petals"></div>
+</div>
+
+<nav class="tabs" id="tabs" aria-label="Servicios">
+  <div class="tabs__bar" id="tabsBar"><div class="tabs__line" id="tabsLine"></div></div>
+</nav>
+<a class="discover" id="discover" href="#/servicio/web">Ver servicio <svg viewBox="0 0 26 12" aria-hidden="true"><path d="M0 6h24M19 1l5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg></a>
+
+<div class="foot" id="foot">
+  <a href="https://www.instagram.com/_drer_/" target="_blank" rel="noopener">Instagram</a>
+  <a href="https://github.com/cliffbuth" target="_blank" rel="noopener">GitHub</a>
+  <a href="mailto:cliffbuth@gmail.com">Correo</a>
+  <button type="button" id="replay">Ver intro</button>
+</div>
+
+<main class="page" id="page" aria-live="polite"></main>
+
+<div class="menu" id="menu" aria-hidden="true">
+  <div class="menu__preview m-rise" id="menuPreview"></div>
+  <nav class="menu__links" aria-label="Menú">
+    <a class="m-rise" href="#/"><small>01</small>Servicios</a>
+    <a class="m-rise" href="#/servicio/sistemas"><small>02</small>Proyectos</a>
+    <a class="m-rise" href="#/servicio/soporte"><small>03</small>Proceso</a>
+    <a class="m-rise" href="mailto:cliffbuth@gmail.com"><small>04</small>Contacto</a>
+  </nav>
+  <div class="menu__items" id="menuItems"></div>
+</div>
+
+<script>
+/* =====================================================================
+   1. Arte: generadores SVG propios (cerezo, grulla, farol, abanico)
+   ===================================================================== */
+const INK = '#33262d', BARK = '#3b2a2c';
+const PINKS = ['#f7c3cc', '#f4a9b7', '#ee8ea2', '#fbe1e6', '#f9d0d7'];
+function rng(seed) { let s = seed; return () => (s = (s * 16807) % 2147483647) / 2147483647; }
+
+function petalPath(r) {
+  return `M0 0 C ${-r*.62} ${-r*.3} ${-r*.58} ${-r*.98} ${-r*.16} ${-r*1.04} L0 ${-r*.86} L ${r*.16} ${-r*1.04} C ${r*.58} ${-r*.98} ${r*.62} ${-r*.3} 0 0Z`;
+}
+function blossom(x, y, r, fill, rot = 0, detail = true) {
+  let s = `<g transform="translate(${x} ${y}) rotate(${rot})">`;
+  for (let k = 0; k < 5; k++) s += `<path d="${petalPath(r)}" fill="${fill}" transform="rotate(${k*72})"/>`;
+  if (detail) {
+    for (let k = 0; k < 5; k++) s += `<path d="${petalPath(r*.5)}" fill="#fff" opacity=".45" transform="rotate(${k*72})"/>`;
+    for (let k = 0; k < 7; k++) { const a = (k*51+rot)*Math.PI/180, l = r*.42; s += `<line x1="0" y1="0" x2="${Math.cos(a)*l}" y2="${Math.sin(a)*l}" stroke="#c2456a" stroke-width="${Math.max(.8, r*.04)}"/><circle cx="${Math.cos(a)*l}" cy="${Math.sin(a)*l}" r="${Math.max(1, r*.06)}" fill="#e0a43a"/>`; }
+  }
+  s += `<circle r="${r*.18}" fill="#d9567a"/></g>`;
+  return s;
+}
+function bud(x, y, r, rot) {
+  return `<g transform="translate(${x} ${y}) rotate(${rot})"><ellipse rx="${r*.55}" ry="${r}" fill="#e57f97"/><path d="M${-r*.5} ${r*.2} Q0 ${r*1.5} ${r*.5} ${r*.2}" fill="#6e7a4a"/></g>`;
+}
+function branchStroke(d, w) { return `<path d="${d}" fill="none" stroke="${BARK}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`; }
+
+const ART = {
+  rama(seed = 3) {
+    const R = rng(seed); let s = '';
+    s += branchStroke('M8 292 C 90 250 150 210 210 150 S 330 60 392 30', 15);
+    s += branchStroke('M150 206 C 160 160 150 120 120 86', 8);
+    s += branchStroke('M250 120 C 290 128 330 150 360 176', 7);
+    s += branchStroke('M120 86 C 110 66 92 56 70 52', 4);
+    s += branchStroke('M300 80 C 310 56 330 40 350 34', 4);
+    s += branchStroke('M210 150 C 200 120 214 96 236 80', 4);
+    const spots = [[392,30],[372,40],[350,34],[330,58],[300,80],[360,176],[338,160],[312,146],[236,80],[226,100],[120,86],[92,58],[70,52],[134,118],[152,160],[180,176],[262,112],[284,98],[96,248],[58,270]];
+    spots.forEach(([x,y], i) => {
+      const r = 14 + R()*12, f = PINKS[Math.floor(R()*PINKS.length)];
+      s += i % 6 === 5 ? bud(x + R()*10, y - 8, 7, R()*80-40) : blossom(x + R()*14-7, y + R()*14-7, r, f, R()*72, r > 19);
+    });
+    return { vb: [0, 0, 400, 300], svg: s };
+  },
+  ramillete(seed = 9) {
+    const R = rng(seed); let s = '';
+    s += branchStroke('M20 200 C 70 170 110 130 150 90 S 210 40 230 28', 9);
+    s += branchStroke('M110 132 C 120 100 140 84 168 76', 4);
+    [[230,28],[200,48],[168,76],[150,96],[124,124],[180,98],[96,150],[140,64]].forEach(([x,y]) => {
+      s += blossom(x + R()*10-5, y + R()*10-5, 17 + R()*10, PINKS[Math.floor(R()*PINKS.length)], R()*72, true);
+    });
+    s += bud(60, 176, 8, -30) + bud(214, 70, 7, 40);
+    return { vb: [0, 0, 250, 220], svg: s };
+  },
+  flor() {
+    return { vb: [-110, -110, 220, 220], svg: blossom(0, 0, 100, '#f4a9b7', 8, true) };
+  },
+  grulla() {
+    const P = (pts, f) => `<polygon points="${pts}" fill="${f}" stroke="#d47c90" stroke-width=".6" stroke-linejoin="round"/>`;
+    let s = '';
+    s += P('150,118 250,8 178,122', '#fbe0e5');          // ala trasera
+    s += P('190,128 268,62 186,140', '#f2b6c2');         // cola
+    s += P('100,128 150,108 200,128 150,160', '#ee9fb0'); // cuerpo
+    s += P('150,160 200,128 186,140', '#e58aa0');
+    s += P('112,130 58,58 122,138', '#f4bcc8');          // cuello
+    s += P('58,58 36,72 64,66', '#e07a93');              // cabeza
+    s += P('150,118 34,18 120,124', '#f9cfd7');          // ala delantera
+    s += P('150,118 34,18 92,74', '#fde9ec');
+    return { vb: [20, 0, 260, 170], svg: s };
+  },
+  farol() {
+    let s = `<line x1="80" y1="0" x2="80" y2="26" stroke="${INK}" stroke-width="2"/>`;
+    s += `<rect x="46" y="24" width="68" height="18" rx="4" fill="${INK}"/>`;
+    s += `<path d="M48 42 C 0 70 0 170 48 198 L112 198 C 160 170 160 70 112 42Z" fill="#ed565d"/>`;
+    for (let i = 1; i < 9; i++) { const y = 42 + i*17.3, w = Math.sin(i/9*Math.PI); s += `<path d="M${80-34-w*36} ${y} Q80 ${y+5} ${80+34+w*36} ${y}" fill="none" stroke="#c43a45" stroke-width="1.6"/>`; }
+    s += `<path d="M58 52 C 34 80 34 160 58 188" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="6" stroke-linecap="round"/>`;
+    s += `<text x="80" y="134" text-anchor="middle" font-family="Shippori Mincho B1, serif" font-size="46" fill="#fbf8f4">桜</text>`;
+    s += `<rect x="46" y="196" width="68" height="18" rx="4" fill="${INK}"/><line x1="80" y1="214" x2="80" y2="236" stroke="#e0a43a" stroke-width="3"/><path d="M72 236 L88 236 L84 252 L76 252Z" fill="#e0a43a"/>`;
+    return { vb: [0, 0, 160, 256], svg: s };
+  },
+  abanico() {
+    let s = '', cx = 150, cy = 170, R1 = 150, R0 = 40;
+    const pt = (a, r) => [cx + Math.cos(a)*r, cy + Math.sin(a)*r];
+    const a0 = Math.PI*1.1, a1 = Math.PI*1.9;
+    const [x0,y0] = pt(a0,R1), [x1,y1] = pt(a1,R1), [x2,y2] = pt(a1,R0), [x3,y3] = pt(a0,R0);
+    s += `<path d="M${x0} ${y0} A${R1} ${R1} 0 0 1 ${x1} ${y1} L${x2} ${y2} A${R0} ${R0} 0 0 0 ${x3} ${y3}Z" fill="#fbf1e6" stroke="${INK}" stroke-width="3"/>`;
+    for (let i = 0; i <= 14; i++) { const a = a0 + (a1-a0)*i/14; const [ax,ay] = pt(a,R0), [bx,by] = pt(a,R1); s += `<line x1="${ax}" y1="${ay}" x2="${bx}" y2="${by}" stroke="#d9c9b6" stroke-width="1.4"/>`; }
+    s += `<path d="M70 120 C 110 90 150 80 220 60" fill="none" stroke="${BARK}" stroke-width="5" stroke-linecap="round"/>`;
+    const R = rng(4); [[90,104],[124,90],[160,80],[196,68],[222,60],[140,100]].forEach(([x,y]) => s += blossom(x, y, 11 + R()*6, PINKS[Math.floor(R()*4)], R()*70, false));
+    s += `<circle cx="${cx}" cy="${cy}" r="9" fill="${INK}"/>`;
+    for (let i = 0; i < 5; i++) { const a = a0 + (a1-a0)*(i+.5)/5; const [bx,by] = pt(a,R0-4); s += `<line x1="${cx}" y1="${cy}" x2="${bx}" y2="${by}" stroke="${BARK}" stroke-width="5" stroke-linecap="round"/>`; }
+    return { vb: [-4, 10, 308, 172], svg: s };
+  },
+};
+function svgOf(kind, flip = false) {
+  const a = ART[kind]();
+  const [x, y, w, h] = a.vb;
+  return { ratio: h / w, html: `<svg viewBox="${x} ${y} ${w} ${h}" aria-hidden="true"><g ${flip ? `transform="translate(${2*x + w} 0) scale(-1 1)"` : ''}>${a.svg}</g></svg>` };
+}
+
+/* =====================================================================
+   2. Datos: cuatro servicios como diapositivas
+   o: [tipo, espejo, home x vw, home y vh, ancho vw, card l%, card t%, card w%, velocidad]
+   ===================================================================== */
+const SLIDES = [
+  { id: 'web', tab: 'Sitios web', kanji: '一', t: ['Sitios', 'web'], bg: '#f6d9dc', card: '#fbe9eb',
+    o: [['rama',0,31,5,40, 36,3,62,.9], ['flor',0,27,55,13, 8,52,28,1.1], ['grulla',0,67,52,22, 50,56,46,1.25]],
+    h1: 'Sitios web para empresas', d: 'Páginas que cargan rápido en el teléfono y dicen en segundos qué vendes, dónde estás y cómo contactarte. Las diseño contigo y las publico con tu dominio.',
+    list: ['Diseño hecho para tu marca', 'Se ven bien en teléfono y computadora', 'Botón de WhatsApp y formularios', 'Preparadas para aparecer en Google', 'Publicadas con tu propio dominio'],
+    img: '../public/img/sas-movil-inicio.webp', tel: true, alt: 'Pantalla de inicio de SAS en un teléfono' },
+  { id: 'sistemas', tab: 'Sistemas', kanji: '二', t: ['Sistemas', 'a la medida'], bg: '#d3dbe5', card: '#e6ebf1',
+    o: [['farol',0,33,3,10, 14,3,22,.9], ['rama',1,59,47,34, 38,44,60,1.2], ['ramillete',0,21,55,15, 4,56,36,1.1]],
+    h1: 'Sistemas a la medida', d: 'Inventario, ventas, citas o reportes que hoy viven en hojas de cálculo, en un sistema con usuarios y permisos. SAS, por ejemplo, lleva las clases, los pagos y 26 reportes de una academia de baile.',
+    list: ['Usuarios, roles y permisos', 'Paneles para la administración', 'Reportes con exportación a PDF y CSV', 'Funciona en computadora y teléfono', 'Datos guardados en PostgreSQL'],
+    img: '../public/img/sas-calendario.webp', alt: 'Calendario de clases en SAS' },
+  { id: 'pagos', tab: 'Pagos e integraciones', kanji: '三', t: ['Pagos e', 'integraciones'], bg: '#f2e4d3', card: '#f8efe4',
+    o: [['abanico',0,57,5,28, 40,6,56,.9], ['grulla',1,21,52,20, 4,50,46,1.1], ['flor',0,73,57,12, 62,60,28,1.25]],
+    h1: 'Pagos e integraciones', d: 'Conecto tu sistema con pagos con tarjeta, transferencias, correo o facturación para quitar el trabajo que hoy se repite a mano.',
+    list: ['Pagos con tarjeta y transferencia', 'Validación de comprobantes', 'Correos automáticos', 'Conexión con otros servicios por API', 'Registro de cada movimiento'],
+    img: '../public/img/sas-pagos.webp', alt: 'Historial de pagos de un alumno en SAS' },
+  { id: 'soporte', tab: 'Soporte', kanji: '四', t: ['Soporte', 'continuo'], bg: '#f8d3cb', card: '#fce6e1',
+    o: [['rama',1,23,4,38, 2,2,70,.9], ['farol',0,74,43,8, 72,40,20,1.2], ['ramillete',1,30,56,16, 18,58,36,1.1]],
+    h1: 'Soporte continuo', d: 'Después del lanzamiento sigo contigo: respaldos, actualizaciones y cambios para que tu sitio o sistema siga funcionando, y videos para que tu equipo aprenda a usarlo.',
+    list: ['Respaldos programados', 'Actualizaciones de seguridad', 'Cambios y mejoras por etapas', 'Capacitación a tu equipo', 'Videos tutoriales por módulo'],
+    img: '../public/img/sas-tutorial.webp', alt: 'Cuadro de un video tutorial de SAS' },
+];
+const N = SLIDES.length;
+const real = i => ((i % N) + N) % N;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* =====================================================================
+   3. Construcción del escenario
+   ===================================================================== */
+const stage = document.getElementById('stage'), stageBg = document.getElementById('stageBg'), cardEl = document.getElementById('card');
+const tabsEl = document.getElementById('tabs');
+SLIDES.forEach((s, i) => {
+  s.els = s.o.map((o, k) => {
+    const art = svgOf(o[0], !!o[1]);
+    const sh = document.createElement('div'); sh.className = 'shadow';
+    const el = document.createElement('div'); el.className = 'obj'; el.innerHTML = art.html;
+    stage.insertBefore(sh, document.getElementById('petals'));
+    stage.insertBefore(el, document.getElementById('petals'));
+    if (k === 0) {
+      const t = document.createElement('div'); t.className = 'title'; t.innerHTML = s.t.map(l => `<span>${l}</span>`).join('');
+      stage.insertBefore(t, document.getElementById('petals')); s.titleEl = t;
+    }
+    return { el, sh, ratio: art.ratio, md: [0, 0], o };
+  });
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'tab';
+  b.innerHTML = `<small>${s.kanji}</small>${s.tab}`; b.onclick = () => gotoIdx(i);
+  tabsEl.appendChild(b); s.tabEl = b;
+});
+const pauseBtn = document.createElement('button'); pauseBtn.type = 'button'; pauseBtn.className = 'pause'; pauseBtn.textContent = 'Pausar'; tabsEl.appendChild(pauseBtn);
+
+/* pétalos que caen (pocos, lentos) */
+const petalsEl = document.getElementById('petals');
+const PET = Array.from({ length: reduce ? 0 : 14 }, (_, i) => {
+  const d = document.createElement('div'); d.className = 'obj';
+  const r = 7 + Math.random() * 7; d.style.width = d.style.height = r * 2 + 'px';
+  d.innerHTML = `<svg viewBox="-12 -12 24 24"><path d="${petalPath(11)}" fill="${PINKS[i % 4]}"/></svg>`;
+  petalsEl.appendChild(d);
+  return { d, x: Math.random(), y: Math.random(), vx: .00015 + Math.random() * .0003, vy: .0006 + Math.random() * .0008, a: Math.random() * 360, va: .3 + Math.random() };
+});
+
+/* =====================================================================
+   4. Tamaños por viewport
+   ===================================================================== */
+let W, H, mobile, fs, card;
+function layout() {
+  W = innerWidth; H = innerHeight; mobile = W <= 820 && H >= W;
+  fs = mobile ? Math.min(.15 * W, .085 * H) : Math.round(Math.min(.092 * W, .18 * H));
+  card = mobile ? { w: .78 * W, h: .78 * W * 1.25, x: .11 * W, y: 0 } : { w: .36 * W, h: .64 * H, x: .32 * W, y: 0 };
+  SLIDES.forEach(s => {
+    s.titleEl.style.fontSize = fs + 'px';
+    s.els.forEach((e, k) => {
+      const o = e.o;
+      // casa
+      let hw = (mobile ? o[4] * 1.75 : o[4]) / 100 * W;
+      let hx = mobile ? Math.min(Math.max(o[2] * 1.2 - 14, 2), 96 - o[4] * 1.75) / 100 * W : (20 + .76 * o[2]) / 100 * W;
+      let hy = (mobile ? (o[3] < 30 ? o[3] + 10 : o[3] - 2) : o[3]) / 100 * H;
+      // tarjeta
+      const cw = card.w * o[7] / 100;
+      e.home = { x: hx, y: hy, w: hw, h: hw * e.ratio };
+      e.card = { x: card.x + o[5] / 100 * card.w, y: card.y + o[6] / 100 * card.h, w: cw, h: cw * e.ratio };
+      e.sp = o[8];
+    });
+  });
+}
+layout(); addEventListener('resize', layout);
+
+/* =====================================================================
+   5. Controlador del índice (suave, en bucle)
+   ===================================================================== */
+const st = { goto: 0, smooth: 0, int: 0, drag: false, trans: false, rc: 0, alpha: 0, paused: false };
+let tween = null;
+const ease = {
+  p4io: t => t < .5 ? 8*t*t*t*t : 1 - Math.pow(-2*t + 2, 4) / 2,
+  p3o: t => 1 - Math.pow(1 - t, 3),
+  expoIO: t => t === 0 ? 0 : t === 1 ? 1 : t < .5 ? Math.pow(2, 20*t - 10) / 2 : (2 - Math.pow(2, -20*t + 10)) / 2,
+  lin: t => t,
+};
+function animate(obj, key, to, dur, fn, done) {
+  const from = obj[key], t0 = performance.now();
+  if (reduce || dur === 0) { obj[key] = to; done && done(); return { stop() {} }; }
+  let stop = false;
+  (function f(now) { if (stop) return; const t = Math.min(1, (now - t0) / dur); obj[key] = from + (to - from) * fn(t); if (t < 1) requestAnimationFrame(f); else done && done(); })(t0);
+  return { stop() { stop = true; } };
+}
+function gotoIdx(t) {
+  st.smooth = real(st.smooth) + (st.smooth - Math.round(st.smooth) === 0 ? 0 : 0);
+  st.smooth = st.smooth - (Math.floor(st.smooth / N) * N); st.goto = st.smooth;
+  let target = t; if (Math.abs(target - st.goto) > N / 2) target += target > st.goto ? -N : N;
+  st.int = real(t); onChange();
+  tween && tween.stop(); st.trans = true;
+  tween = animate(st, 'goto', target, 2200, ease.p4io, () => { st.trans = false; });
+}
+
+/* tabs + autoplay */
+const bar = document.getElementById('tabsBar'), line = document.getElementById('tabsLine');
+let autoT0 = performance.now(), lastInt = -1, autoP = 0;
+function onChange() {
+  const s = SLIDES[st.int];
+  SLIDES.forEach((x, i) => x.tabEl.classList.toggle('on', i === st.int));
+  const r = s.tabEl.getBoundingClientRect(), p = tabsEl.getBoundingClientRect();
+  bar.style.transition = 'transform .6s cubic-bezier(.16,1,.3,1)';
+  bar.style.transform = `translateY(${r.top - p.top}px) scaleY(${r.height / 100})`;
+  autoP = 0;
+  document.getElementById('discover').href = '#/servicio/' + s.id;
+  fadeBg(s.bg);
+}
+let bgFrom = SLIDES[0].bg, bgTo = SLIDES[0].bg, bgT0 = 0;
+function fadeBg(c) { bgFrom = currentBg(); bgTo = c; bgT0 = performance.now(); }
+function hex(c) { return [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); }
+function mix(a, b, t) { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); }
+function currentBg() { const t = Math.min(1, (performance.now() - bgT0) / 1600); return mix(bgFrom, bgTo, ease.p4io(t)); }
+pauseBtn.onclick = () => { st.paused = !st.paused; pauseBtn.textContent = st.paused ? 'Reanudar' : 'Pausar'; autoT0 = performance.now(); };
+
+/* =====================================================================
+   6. Entrada: arrastrar, rueda, teclado, ratón
+   ===================================================================== */
+const mouse = [0, 0];
+addEventListener('pointermove', e => { mouse[0] = -(e.clientX - W / 2); mouse[1] = -(e.clientY - H / 2); });
+let ds = null;
+stage.addEventListener('pointerdown', e => {
+  if (st.trans || route.name !== 'home') return;
+  ds = { y: e.clientY, x: e.clientX, s: st.smooth, v: 0, t: performance.now(), last: e.clientY };
+  st.drag = true; document.documentElement.classList.add('is-grabbing'); stage.setPointerCapture(e.pointerId);
+});
+stage.addEventListener('pointermove', e => {
+  if (!ds) return;
+  const pan = -(e.clientY - ds.y) / (H * (mobile ? 1.5 : 1));
+  st.goto = ds.s + pan; const now = performance.now();
+  ds.v = .6 * ds.v + .4 * (-(e.clientY - ds.last) / Math.max(1, now - ds.t)); ds.last = e.clientY; ds.t = now; ds.pan = pan;
+});
+function endDrag() {
+  if (!ds) return;
+  let n = Math.round(st.goto + ds.v * .2 * 3);
+  if (real(n) === real(Math.round(ds.s)) && Math.abs(ds.pan || 0) > .2) n = Math.round(ds.s) + Math.sign(ds.pan);
+  st.goto = n; st.drag = false; ds = null; document.documentElement.classList.remove('is-grabbing'); autoT0 = performance.now();
+}
+stage.addEventListener('pointerup', endDrag); stage.addEventListener('pointercancel', endDrag);
+let wheelT;
+addEventListener('wheel', e => {
+  if (route.name !== 'home' || menuOpen) return;
+  st.goto += (e.deltaY || e.deltaX) / (3 * H); clearTimeout(wheelT);
+  wheelT = setTimeout(() => { st.goto = Math.round(st.goto); }, 80);
+}, { passive: true });
+addEventListener('keydown', e => {
+  if (e.key === 'Escape' && menuOpen) toggleMenu(false);
+  if (route.name !== 'home' || menuOpen) return;
+  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') gotoIdx(st.int + 1);
+  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') gotoIdx(st.int - 1);
+});
+
+/* =====================================================================
+   7. Bucle de dibujo
+   ===================================================================== */
+const lerp = (a, b, t) => a + (b - a) * t;
+const homeUI = [tabsEl, document.getElementById('discover')];
+let pageScroll = 0;
+function frame(now) {
+  // índice
+  if (!st.trans) { const k = st.drag ? .1 : .05; st.smooth += (st.goto - st.smooth) * k; if (Math.abs(st.goto - st.smooth) < 1e-5) st.smooth = st.goto; } else st.smooth = st.goto;
+  const ni = real(Math.round(st.smooth));
+  if (ni !== st.int && !st.trans) { st.int = ni; onChange(); }
+  if (lastInt !== st.int) { lastInt = st.int; }
+  // autoplay
+  // autoplay: la línea avanza solo en reposo; un cambio o un arrastre la reinicia, la pausa la congela
+  const dt = Math.min(64, now - (frame.last || now)); frame.last = now;
+  if (st.trans || st.drag || reduce) autoP = 0;
+  else if (route.name === 'home' && !st.paused && !menuOpen && st.alpha > .99) {
+    autoP += dt / 6000;
+    if (autoP >= 1) { autoP = 0; gotoIdx(st.int + 1); }
+  }
+  line.style.transform = `scaleY(${Math.min(1, autoP)})`;
+
+  const r = 1 - st.rc;
+  stageBg.style.background = st.rc > 0 ? mix(currentBg(), SLIDES[st.int].bg, 0) : currentBg();
+  document.body.style.setProperty('--pbg', currentBg());
+  // tarjeta
+  if (st.rc > 0) {
+    cardEl.style.visibility = 'visible';
+    cardEl.style.borderRadius = lerp(0, 22, st.rc) + 'px';
+    cardEl.style.transform = `translate3d(${card.x * st.rc}px, ${-pageScroll}px, 0) scale(${lerp(W, card.w, st.rc) / W}, ${lerp(H, card.h, st.rc) / H})`;
+    cardEl.style.background = mix(SLIDES[st.int].bg, SLIDES[st.int].card, st.rc);
+  } else cardEl.style.visibility = 'hidden';
+
+  SLIDES.forEach((s, i) => {
+    let n = i - real(st.smooth); if (n > N / 2) n -= N; if (n < -N / 2) n += N;
+    const vis = n > -1 && n < 1 && st.alpha > 0;
+    const dy = n * H * (mobile ? 1.5 : 1);
+    s.els.forEach((e, k) => {
+      e.el.style.display = e.sh.style.display = vis ? '' : 'none';
+      if (!vis) return;
+      const ratioObj = k === 0 ? .006 : lerp(.02, .05, k / 2);
+      const mr = lerp(.05, 1, st.rc);
+      e.md[0] += (mouse[0] * ratioObj * r - e.md[0]) * mr; e.md[1] += (mouse[1] * ratioObj * r - e.md[1]) * mr;
+      const w = lerp(e.card.w, e.home.w, r), h = w * e.ratio;
+      const X = lerp(e.card.x, e.home.x, r) + e.md[0];
+      const Y = lerp(e.card.y, e.home.y, r) + dy * e.sp + e.md[1] - pageScroll;
+      e.el.style.width = w + 'px'; e.el.style.height = h + 'px';
+      e.el.style.transform = `translate3d(${X}px, ${Y}px, 0)`;
+      e.el.style.opacity = st.alpha;
+      e.el.style.zIndex = k === 0 ? 1 : 3;
+      e.sh.style.width = w * .62 + 'px'; e.sh.style.height = w * .1 + 'px';
+      e.sh.style.transform = `translate3d(${X + w * .19}px, ${Y + h * 1.04 + .05 * H * r}px, 0)`;
+      e.sh.style.opacity = k === 0 ? 0 : st.alpha * (.45 + .4 * r);
+      e.sh.style.zIndex = k === 0 ? 1 : 3;
+    });
+    const t = s.titleEl; t.style.display = vis ? '' : 'none';
+    if (vis) {
+      const tw = t.offsetWidth, th = t.offsetHeight;
+      const x = (mobile ? .5 * W : .58 * W) - tw / 2 + st.rc * (mobile ? 0 : .1 * W);
+      const y = (mobile ? .4 * H : .44 * H) - th / 2 + dy + st.rc * (mobile ? -.1 * H : 0);
+      t.style.transform = `translate3d(${x}px, ${y}px, 0)`; t.style.opacity = r * st.alpha; t.style.zIndex = 2;
+    }
+  });
+  const ui = Math.pow(r, 3) * st.alpha;
+  homeUI.forEach(el => { el.style.opacity = ui; el.style.pointerEvents = ui > .9 ? '' : 'none'; });
+  // pétalos
+  PET.forEach(p => {
+    p.x += p.vx + Math.sin(now / 1800 + p.a) * .0003; p.y += p.vy; p.a += p.va;
+    if (p.y > 1.05) { p.y = -.05; p.x = Math.random(); }
+    p.d.style.transform = `translate3d(${p.x * W}px, ${p.y * H}px, 0) rotate(${p.a}deg)`;
+    p.d.style.opacity = .85 * st.alpha * r; p.d.style.zIndex = 4;
+  });
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+/* =====================================================================
+   8. Rutas: inicio ↔ servicio (la pantalla se encoge en la tarjeta)
+   ===================================================================== */
+const page = document.getElementById('page'), foot = document.getElementById('foot');
+let route = { name: 'home' };
+function parse() { const m = location.hash.match(/#\/servicio\/(\w+)/); return m ? { name: 'item', id: m[1] } : { name: 'home' }; }
+function render(s) {
+  const others = SLIDES.filter(x => x !== s);
+  page.innerHTML = `
+    <section class="page__hero"><p class="label rise">Servicio</p><h1 class="rise">${s.h1}</h1><p class="rise">${s.d}</p></section>
+    <div class="band" style="background:${s.card}"><img class="${s.tel ? 'tel' : ''}" src="${s.img}" alt="${s.alt}"></div>
+    <section class="info"><div class="floater">${svgOf('flor').html}</div><h2>Qué incluye</h2><ul>${s.list.map(l => `<li>${l}</li>`).join('')}</ul></section>
+    <section class="ask"><h2>¿Tienes un proyecto en mente?</h2><p>Escríbeme qué necesitas, para quién es y para cuándo.<br>Te respondo con una propuesta clara y un precio.</p>
+      <a class="pill" href="mailto:cliffbuth@gmail.com?subject=Cotizaci%C3%B3n">Pedir cotización →</a></section>
+    <div class="others">${others.map(o => `<a class="ocard" href="#/servicio/${o.id}" style="background:${o.card}"><div class="o-art">${svgOf(o.o[0][0], !!o.o[0][1]).html}</div><span class="o-name">${o.h1}</span><span class="o-go" aria-hidden="true">→</span></a>`).join('')}</div>`;
+  page.scrollTop = 0; pageScroll = 0;
+  requestAnimationFrame(() => page.querySelectorAll('.rise').forEach((el, i) => setTimeout(() => el.classList.add('in'), i * 80)));
+}
+page.addEventListener('scroll', () => { pageScroll = page.scrollTop; });
+// la página deja pasar el arrastre de la tarjeta: los objetos se pintan sobre ella con z-index del escenario
+function go() {
+  const next = parse();
+  if (next.name === 'item') {
+    const i = SLIDES.findIndex(s => s.id === next.id); if (i < 0) return;
+    if (route.name === 'item') { // de servicio a servicio
+      page.style.transition = 'opacity .5s'; page.style.opacity = 0;
+      setTimeout(() => { st.smooth = st.goto = i; st.int = i; onChange(); render(SLIDES[i]); page.style.opacity = 1; }, 500);
+    } else {
+      gotoIdx(i);
+      st.alpha = 1;
+      animate(st, 'rc', 1, 1500, ease.expoIO, () => { render(SLIDES[i]); page.classList.add('show'); stage.style.pointerEvents = 'none'; foot.style.opacity = 0; });
+    }
+  } else if (route.name === 'item') {
+    page.style.transition = 'opacity .35s'; page.style.opacity = 0;
+    page.scrollTo({ top: 0 }); pageScroll = 0;
+    setTimeout(() => { page.classList.remove('show'); page.style.opacity = 1; stage.style.pointerEvents = ''; foot.style.opacity = 1; animate(st, 'rc', 0, 1500, ease.p4io); }, 350);
+  }
+  route = next;
+}
+addEventListener('hashchange', go);
+
+/* =====================================================================
+   9. Menú circular
+   ===================================================================== */
+const menu = document.getElementById('menu'), burger = document.getElementById('burger');
+let menuOpen = false;
+const prev = document.getElementById('menuPreview'), items = document.getElementById('menuItems');
+SLIDES.forEach((s, i) => {
+  const p = document.createElement('div'); p.style.background = s.card; p.innerHTML = svgOf(s.o[0][0], !!s.o[0][1]).html; prev.appendChild(p); s.prevEl = p;
+  const b = document.createElement('button'); b.type = 'button'; b.className = 'm-rise';
+  b.innerHTML = `<span class="th" style="background:${s.card}">${svgOf(s.o[1][0]).html}</span>${s.tab}`;
+  b.onmouseenter = () => showPrev(i); b.onclick = () => { toggleMenu(false); location.hash = '#/servicio/' + s.id; };
+  items.appendChild(b); s.itemEl = b;
+});
+function showPrev(i) { SLIDES.forEach((s, k) => { s.prevEl.classList.toggle('on', k === i); s.itemEl.classList.toggle('on', k === i); }); }
+function toggleMenu(open) {
+  menuOpen = open; document.documentElement.classList.toggle('menu-open', open);
+  burger.setAttribute('aria-expanded', open); burger.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+  menu.setAttribute('aria-hidden', !open);
+  const b = burger.getBoundingClientRect(), cx = b.left + b.width / 2, cy = b.top + b.height / 2;
+  const R = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+  menu.style.transition = reduce ? 'none' : `clip-path ${open ? 1 : .8}s cubic-bezier(.77,0,.18,1)`;
+  if (open) { showPrev(st.int); menu.classList.add('open'); requestAnimationFrame(() => { menu.style.clipPath = `circle(${R}px at ${cx}px ${cy}px)`; }); setTimeout(() => menu.classList.add('shown'), reduce ? 0 : 450); }
+  else { menu.classList.remove('shown'); menu.style.clipPath = `circle(0px at ${cx}px ${cy}px)`; setTimeout(() => !menuOpen && menu.classList.remove('open'), reduce ? 0 : 800); }
+}
+burger.onclick = () => toggleMenu(!menuOpen);
+menu.querySelectorAll('.menu__links a').forEach(a => a.addEventListener('click', () => toggleMenu(false)));
+document.querySelectorAll('.menu__links a, .menu__items button').forEach((el, i) => el.style.transitionDelay = (i * .05) + 's');
+
+/* =====================================================================
+   10. Intro: un cerezo que crece y florece en salpicaduras de acuarela
+   ===================================================================== */
+const intro = document.getElementById('intro'), cv = document.getElementById('introCanvas'), cx2 = cv.getContext('2d');
+let introRun = null;
+function playIntro() {
+  if (reduce) { endIntro(true); return; }
+  intro.classList.remove('gone'); intro.style.display = '';
+  const dpr = Math.min(2, devicePixelRatio || 1);
+  cv.width = innerWidth * dpr; cv.height = innerHeight * dpr; cx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const w = innerWidth, h = innerHeight, R = rng(11);
+  const segs = [], tips = [];
+  const scale = Math.min(w, h * 1.4) / 900;
+  (function grow(x, y, ang, len, wd, depth, t0) {
+    const x2 = x + Math.cos(ang) * len, y2 = y + Math.sin(ang) * len;
+    segs.push({ x, y, x2, y2, wd, t0, t1: t0 + .28 });
+    if (depth >= 6 || len < 14 * scale) { tips.push([x2, y2]); return; }
+    const n = depth < 2 ? 2 : 2 + (R() < .4 ? 1 : 0);
+    for (let i = 0; i < n; i++) {
+      const spread = depth < 1 ? .55 : .75;
+      grow(x2, y2, ang + (i - (n - 1) / 2) * spread + (R() - .5) * .35, len * (.68 + R() * .14), wd * .66, depth + 1, t0 + .22);
+    }
+  })(w * .52, h * .86, -Math.PI / 2 - .08, 120 * scale, 26 * scale, 0, 0);
+  const dots = [];
+  tips.forEach(([x, y]) => { for (let k = 0; k < 70; k++) { const a = R() * Math.PI * 2, d = Math.pow(R(), .7) * 95 * scale; dots.push({ x: x + Math.cos(a) * d, y: y + Math.sin(a) * d * .8, r: (1 + R() * 4.2) * scale * 1.2, c: PINKS[Math.floor(R() * 5)], c2: R() < .18 ? '#c9416a' : null, t: 1.6 + R() * 2.6 }); } });
+  for (let k = 0; k < 260; k++) dots.push({ x: R() * w, y: R() * h * .8, r: (.6 + R() * 1.8) * scale, c: PINKS[Math.floor(R() * 3)], t: 2 + R() * 3 });
+  const words = [[.3, 2.2, 'Webs'], [2.5, 4.4, 'y sistemas'], [4.7, 6.7, 'a la medida']];
+  const wordEl = document.getElementById('introWord'), bar = document.getElementById('introBar'), cnt = document.getElementById('introCount');
+  const DUR = 7.2, t0 = performance.now(); let wi = -1;
+  function tick(now) {
+    const t = (now - t0) / 1000;
+    cx2.clearRect(0, 0, w, h);
+    cx2.fillStyle = 'rgba(110,80,80,.18)'; cx2.beginPath(); cx2.ellipse(w * .52, h * .87, 240 * scale, 12 * scale, 0, 0, Math.PI * 2); cx2.fill();
+    cx2.lineCap = 'round';
+    segs.forEach(s => { const p = Math.min(1, Math.max(0, (t - s.t0) / (s.t1 - s.t0))); if (!p) return; cx2.strokeStyle = '#5b4242'; cx2.lineWidth = s.wd; cx2.beginPath(); cx2.moveTo(s.x, s.y); cx2.lineTo(s.x + (s.x2 - s.x) * p, s.y + (s.y2 - s.y) * p); cx2.stroke(); });
+    dots.forEach(d => { if (t < d.t) return; const p = Math.min(1, (t - d.t) * 3); cx2.globalAlpha = .85 * p; cx2.fillStyle = d.c2 || d.c; cx2.beginPath(); cx2.arc(d.x, d.y, d.r * (.4 + .6 * p), 0, Math.PI * 2); cx2.fill(); });
+    cx2.globalAlpha = 1;
+    bar.style.transform = `scaleX(${Math.min(1, t / DUR)})`;
+    cnt.textContent = '00:0' + Math.max(0, Math.ceil(DUR - t));
+    const cur = words.findIndex(([a, b]) => t >= a && t < b);
+    if (cur !== wi) {
+      if (wi >= 0) { wordEl.classList.remove('in'); wordEl.classList.add('out'); }
+      wi = cur;
+      if (cur >= 0) setTimeout(() => {
+        wordEl.classList.remove('out'); wordEl.innerHTML = [...words[cur][2]].map((ch, i) => `<span style="transition-delay:${i * .04}s">${ch === ' ' ? '&nbsp;' : ch}</span>`).join('');
+        requestAnimationFrame(() => requestAnimationFrame(() => wordEl.classList.add('in')));
+      }, 380);
+    }
+    if (t >= DUR) { endIntro(); return; }
+    introRun = requestAnimationFrame(tick);
+  }
+  introRun = requestAnimationFrame(tick);
+}
+function endIntro(instant) {
+  cancelAnimationFrame(introRun); intro.classList.add('gone');
+  setTimeout(() => intro.style.display = 'none', instant ? 0 : 800);
+  // entrada del inicio
+  st.smooth = st.goto = st.int - .45; animate(st, 'goto', st.int, 2000, ease.p3o); animate(st, 'alpha', 1, 1100, ease.lin);
+}
+document.getElementById('skip').onclick = () => endIntro();
+document.getElementById('replay').onclick = () => { if (location.hash && location.hash !== '#/') location.hash = '#/'; st.alpha = 0; playIntro(); };
+
+onChange();
+if (parse().name === 'item') { history.replaceState(null, '', '#/'); }
+playIntro();
+</script>
+</body>
+</html>
