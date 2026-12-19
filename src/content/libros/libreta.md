@@ -7,6 +7,12 @@ meta: Desarrollador web
 resumen: Soy Dilan Escobar, desarrollador web. Construyo el proyecto completo, de la página al sistema interno, y hablas siempre con quien lo construye. Cada libro de este estante es un proyecto en el que trabajé.
 contraportada: Si tienes un negocio con procesos en papel o en hojas de cálculo, cuéntame. Lo hacemos sistema.
 libreta: true
+# las que más se repiten en mis proyectos
+stack:
+  - { area: Frontend, items: [TypeScript, React, Tailwind CSS, Vite] }
+  - { area: Backend, items: [Node.js, Express, Python] }
+  - { area: Datos, items: [Supabase, PostgreSQL, MongoDB] }
+  - { area: Herramientas, items: [Git y GitHub, Docker] }
 lomo: { fondo: '#f7f9fb', tinta: '#09318d', ancho: 66, alto: 352, grosor: 248 }
 portada:
   estilo: libreta
