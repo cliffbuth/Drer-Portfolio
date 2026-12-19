@@ -4,14 +4,17 @@ import { getCollection } from 'astro:content';
 // para dibujar los libros, su descripción y sus páginas.
 
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const CLASE = { sas: 'c-sas', sipac: 'c-sipac', libreta: 'c-note' } as const;
+const CLASE = { proyecto: 'c-proj', libreta: 'c-note' } as const;
 
 type Portada = { estilo: keyof typeof CLASE; titulo: string; lineas: string[]; pie: string };
 function portadaHTML(p: Portada) {
-  const deco = p.estilo === 'sipac' ? '<div class="grid"></div>' : p.estilo === 'libreta' ? '<div class="elastic"></div>' : '';
+  const deco = p.estilo === 'libreta' ? '<div class="elastic"></div>' : '';
   const orn = p.estilo === 'libreta' ? '' : '<div class="orn"></div>';
   const lineas = p.lineas.length ? `<p>${p.lineas.map(esc).join('<br>')}</p>` : '';
-  return `${deco}<h3>${esc(p.titulo)}</h3>${orn}${lineas}<small>${esc(p.pie)}</small>`;
+  // los títulos largos se achican para caber dentro del marco de la portada
+  const k = p.estilo === 'libreta' ? null : Math.min(0.26, 1.05 / p.titulo.length).toFixed(3);
+  const h3 = k ? `<h3 style="font-size:calc(var(--cw) * ${k})">` : '<h3>';
+  return `${deco}${h3}${esc(p.titulo)}</h3>${orn}${lineas}<small>${esc(p.pie)}</small>`;
 }
 
 // El cuerpo en Markdown se parte en páginas por cada `***`.
@@ -36,9 +39,11 @@ export async function datosLibros(base: string, email: string) {
   for (const { id, data: d, rendered } of libros) {
     books[id] = {
       w: d.lomo.ancho, h: d.lomo.alto, d: d.lomo.grosor,
-      cls: CLASE[d.portada.estilo], spineBg: d.lomo.fondo, spineFg: d.lomo.tinta, spine: d.lomo.texto,
+      cls: CLASE[d.portada.estilo], colors: `--cb:${d.lomo.fondo};--ci:${d.lomo.tinta}`, spineBg: d.lomo.fondo, spineFg: d.lomo.tinta, spine: d.lomo.texto,
       tag: d.etiqueta, cover: portadaHTML(d.portada), blurb: d.contraportada,
       meta: d.meta, title: d.titulo, short: d.nombreCorto ?? d.titulo, subtitle: d.subtitulo ?? '', lead: d.resumen,
+      year: d.meta.match(/\d{4}/)?.[0] ?? '',
+      stack: d.stack.map(g => ({ area: esc(g.area), items: g.items.map(esc) })),
       note: d.libreta, pages: paginas(rendered?.html ?? '', d.libreta, base),
     };
   }

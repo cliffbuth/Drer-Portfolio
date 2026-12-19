@@ -25,6 +25,8 @@ body.presenting .ui { opacity: 0; pointer-events: none; }
 .ptxt .meta { margin: 0; font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
 .ptxt h2 { margin: 14px 0 22px; font-family: var(--serif); font-weight: 500; font-size: clamp(56px, 7vw, 112px); line-height: .9; letter-spacing: -.01em; outline: none; }
 .ptxt .lead { margin: 0; max-width: 42ch; font-size: 18px; line-height: 1.6; color: var(--ink-2); }
+.ptxt .stack { margin: 20px 0 0; max-width: 46ch; font-size: 15px; line-height: 1.7; color: var(--muted); }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .ptxt .contact { list-style: none; padding: 0; margin: 22px 0 0; font-size: 18px; line-height: 2.1; }
 .ptxt .contact a { border-bottom: 1px solid var(--line); transition: border-color .2s; }
 .ptxt .contact a:hover { border-color: var(--blue); }
@@ -86,4 +88,8 @@ body.presenting .ui { opacity: 0; pointer-events: none; }
 .zoom { position: fixed; inset: 0; z-index: 55; display: grid; place-items: center; padding: 4vw; background: rgba(252,255,255,.96); cursor: zoom-out; outline: none; }
 .zoom[hidden] { display: none; }
 .zoom img { max-width: 100%; max-height: 100%; border-radius: 6px; box-shadow: 0 30px 60px -20px rgba(20,26,40,.35); }
-
+/* página de tecnologías */
+.pf .stk { margin: .4em 0 0; }
+.pf .stk dt { margin-top: 1em; font-weight: 600; color: var(--blue); }
+.pf .stk dt:first-child { margin-top: 0; }
+.pf .stk dd { margin: .2em 0 0; }

@@ -2,38 +2,45 @@
 orden: 2
 titulo: SIPAC
 etiqueta: SIPAC · Planificación académica
-meta: Proyecto universitario · 2026
+meta: Proyecto universitario en equipo · 2026
 subtitulo: Planificación académica y carga docente
 resumen: 'Proyecto universitario en un equipo de cuatro: planificación de cursos, salones y carga de docentes, con revisión y aprobación por roles.'
 contraportada: Planificar un semestre pasaba por correos y hojas de cálculo. SIPAC lo vuelve un flujo con revisión, aprobación e historial.
-lomo: { texto: SIPAC, fondo: '#eed2e2', tinta: '#09318d', ancho: 56, alto: 318, grosor: 224 }
+stack:
+  - { area: Frontend, items: [React, TypeScript, Vite] }
+  - { area: Backend, items: [Node.js, Express, TypeScript, JWT] }
+  - { area: Datos, items: [PostgreSQL, Supabase] }
+  - { area: Equipo, items: [Monorepo con pnpm, Git y GitHub] }
+lomo: { texto: SIPAC, fondo: '#14306b', tinta: '#e9eefa', ancho: 54, alto: 322, grosor: 226 }
 portada:
-  estilo: sipac
+  estilo: proyecto
   titulo: SIPAC
   lineas: [Planificación académica, y carga docente]
   pie: Proyecto universitario
 ---
 
+#### La problemática
+
+Planificar un semestre pasaba por correos y hojas de cálculo: cada coordinación armaba su propuesta por su lado y la revisión dependía de reenviar archivos hasta dar con la versión correcta.
+
+***
+
+#### La solución
+
+Un sistema donde cada coordinación arma su planificación y la envía a revisión. Quien autoriza la aprueba o la devuelve con observaciones, y todo queda en un historial.
+
+Cada persona entra con su rol: docente, coordinación, autorización o administración.
+
+***
+
 #### Qué hace
 
-Cada coordinación arma su planificación del semestre y la envía a revisión. Quien autoriza la aprueba o la devuelve, y todo queda en un historial.
+- Bandeja de planificaciones por revisar
+- Periodos, secciones y carga docente
+- Catálogos de salones, ciclos, cursos y horarios
+- Reportes de planificaciones aprobadas, docentes y uso de salones
+- Historial de cada autorización
 
 ***
 
-![Pantalla de reportes de SIPAC](/img/sipac-reportes.webp)
-
-***
-
-#### Cómo se hizo
-
-En equipo de cuatro, con ramas por módulo y revisión antes de integrar cada cambio.
-
-- React y TypeScript
-- Node.js y Express
-- PostgreSQL
-
-***
-
-#### Catálogos y reportes
-
-Salones, ciclos, cursos y bloques horarios; reportes de planificaciones aprobadas, docentes y carga horaria.
+![Inicio de sesión de SIPAC](/img/sipac-login.webp)

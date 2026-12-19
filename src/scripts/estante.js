@@ -37,7 +37,7 @@ function bookEl(id) {
     <div class="spine cloth" style="background-color:${b.spineBg}">${b.note
       ? `<span class="mark" style="margin-top:auto;margin-bottom:auto">D</span>`
       : `<span class="band"></span><span class="t" style="font-size:calc(var(--s) * ${b.w * .42}px)">${b.spine}</span><span class="mark">DE</span>`}</div>
-    <div class="side front"><div class="cover cloth ${b.cls}" style="--cw:calc(var(--s) * ${b.d}px)">${b.cover}</div><div class="glare"></div></div>
+    <div class="side front"><div class="cover cloth ${b.cls}" style="--cw:calc(var(--s) * ${b.d}px);${b.colors}">${b.cover}</div><div class="glare"></div></div>
     <div class="side reverso cloth" style="background-color:${b.spineBg}"></div>
     <div class="top"></div>`;
   return el;
@@ -117,6 +117,7 @@ async function play(el, frames, opts) {
 function fillStage(id) {
   const b = BOOKS[id], note = !!b.note;
   ptxt.innerHTML = `<p class="meta">${b.meta}</p><h2 id="ptitle" tabindex="-1">${b.title}</h2><p class="lead">${b.lead}</p>` +
+    (b.stack.length ? `<p class="stack"><span class="vh">Tecnologías: </span>${b.stack.flatMap(g => g.items).filter((t, i, a) => a.indexOf(t) === i).join(' · ')}</p>` : '') +
     (note ? `<ul class="contact"><li><a href="mailto:cliffbuth@gmail.com">cliffbuth@gmail.com</a></li><li><a href="https://www.instagram.com/_drer_/" target="_blank" rel="noopener">Instagram · @_drer_</a></li><li><a href="https://github.com/cliffbuth" target="_blank" rel="noopener">GitHub · cliffbuth</a></li></ul>` : '') +
     `<div class="acts"><a class="btn solid" href="#libro/${id}/leer">${note ? 'Abrir la libreta' : 'Ver detalles'}<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path class="shaft" d="M3 8h9"/><path class="head" d="M8.5 4l4 4-4 4"/></svg></a>` +
     `<a class="btn" href="${MAIL}">${note ? 'Escribirme un correo' : 'Pedir cotización'}<svg class="arr" viewBox="0 0 16 16" aria-hidden="true"><path class="shaft" d="M3 8h9"/><path class="head" d="M8.5 4l4 4-4 4"/></svg></a></div>`;
@@ -223,17 +224,19 @@ async function closeBook(opts = {}) {
 /* ---------- páginas del libro ---------- */
 function pagesFor(id) {
   const b = BOOKS[id];
-  const cover = `<div class="pf hard" data-density="hard"><div class="cover cloth ${b.cls}" style="--cw:var(--pw)">${b.cover}</div></div>`;
-  const back = `<div class="pf hard back" data-density="hard"><div class="cover cloth ${b.cls}" style="--cw:var(--pw)"><p>${b.blurb}</p><div class="orn"></div><span class="mk">DE</span><small>Dilan Escobar · 2026</small></div></div>`;
+  const sign = 'Dilan Escobar' + (b.year ? ` · ${b.year}` : '');
+  const cover = `<div class="pf hard" data-density="hard"><div class="cover cloth ${b.cls}" style="--cw:var(--pw);${b.colors}">${b.cover}</div></div>`;
+  const back = `<div class="pf hard back" data-density="hard"><div class="cover cloth ${b.cls}" style="--cw:var(--pw);${b.colors}"><p>${b.blurb}</p><div class="orn"></div><span class="mk">DE</span><small>${sign}</small></div></div>`;
   let inner;
   if (b.note) {
     inner = b.pages.map(p => `<div class="pf hand"><div class="in">${p[1]}</div></div>`);
   } else {
     const next = PROJECTS[(PROJECTS.indexOf(id) + 1) % PROJECTS.length];
-    inner = [`<div class="pf title"><div class="in"><h3>${b.title}</h3><p>${b.subtitle}</p><small>Dilan Escobar · 2026</small></div></div>`]
+    inner = [`<div class="pf title"><div class="in"><h3>${b.title}</h3><p>${b.subtitle}</p><small>${sign}</small></div></div>`]
       .concat(b.pages.map(p => p[0] === 'pic'
         ? `<div class="pf"><div class="in"><figure><button type="button" data-zoom="${p[1]}" data-alt="${p[2]}" aria-label="Ampliar: ${p[2]}"><img src="${p[1]}" alt="${p[2]}"></button><figcaption>${p[2]}</figcaption></figure></div></div>`
         : `<div class="pf"><div class="in">${p[1].replace(/<(\/?)h4>/g, '<$1h3>')}</div></div>`))
+      .concat(b.stack.length ? [`<div class="pf"><div class="in"><h3>Tecnologías</h3><dl class="stk">${b.stack.map(g => `<dt>${g.area}</dt><dd>${g.items.join(' · ')}</dd>`).join('')}</dl></div></div>`] : [])
       .concat(`<div class="pf"><div class="in"><h3>¿Hablamos?</h3><p>Cuéntame qué necesitas, para quién es y para cuándo. Te respondo con una propuesta clara.</p><a class="pbtn" href="${MAIL}">Pedir cotización</a>` +
         (next !== id ? `<a class="next" href="#libro/${next}">Siguiente: ${BOOKS[next].title} →</a>` : '') + `</div></div>`);
   }

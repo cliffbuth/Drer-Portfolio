@@ -1,17 +1,17 @@
 ---
-orden: 3
-titulo: Hablemos
-nombreCorto: Libreta
-etiqueta: Libreta · Datos de contacto
-meta: Libreta · Datos de contacto
-resumen: Mis datos para que hablemos de tu proyecto. Hago sitios para empresas y sistemas internos para pagos, citas, inventario o reportes.
+orden: 0
+titulo: Sobre mí
+nombreCorto: Sobre mí
+etiqueta: Libreta · Sobre mí
+meta: Desarrollador web
+resumen: Soy Dilan Escobar, desarrollador web. Construyo el proyecto completo, de la página al sistema interno, y hablas siempre con quien lo construye. Cada libro de este estante es un proyecto en el que trabajé.
 contraportada: Si tienes un negocio con procesos en papel o en hojas de cálculo, cuéntame. Lo hacemos sistema.
 libreta: true
-lomo: { fondo: '#f7f9fb', tinta: '#09318d', ancho: 40, alto: 250, grosor: 176 }
+lomo: { fondo: '#f7f9fb', tinta: '#09318d', ancho: 66, alto: 352, grosor: 248 }
 portada:
   estilo: libreta
   titulo: Dilan
-  pie: Libreta
+  pie: Sobre mí
 ---
 
 &nbsp;
@@ -25,6 +25,22 @@ Desarrollador web
 &nbsp;
 
 Si la encuentras, escríbeme.
+
+***
+
+### Quién soy
+
+&nbsp;
+
+Desarrollo sitios web y
+
+sistemas a la medida.
+
+Hago el proyecto completo,
+
+de la página al sistema interno,
+
+y me hablas a mí directamente.
 
 ***
 

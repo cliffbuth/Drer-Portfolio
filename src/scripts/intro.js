@@ -29,7 +29,7 @@ function playIntro() {
   later(2500, () => {
     ORDER.forEach(id => {
       const b = BOOKS[id], c = document.createElement('div');
-      c.className = `ocover cover cloth ${b.cls}`; c.innerHTML = b.cover; c.dataset.id = id; orbit.appendChild(c);
+      c.className = `ocover cover cloth ${b.cls}`; c.innerHTML = b.cover; c.style.cssText += b.colors; c.dataset.id = id; orbit.appendChild(c);
     });
     const covers = [...orbit.children], s = curS();
     const R = 300 * s, t1 = performance.now();
