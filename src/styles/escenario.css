@@ -52,8 +52,12 @@ body.presenting .ui { opacity: 0; pointer-events: none; }
 .rctl button:hover { background: var(--pink); }
 .rctl button:disabled { opacity: .3; cursor: default; background: none; }
 .pf { --pf: 16px; background-color: #fdfdfb; color: var(--ink-2); overflow: hidden; font-size: var(--pf); line-height: 1.6; }
-.pf.--left { background-image: linear-gradient(to left, rgba(20,26,40,.14), rgba(20,26,40,.04) 5%, transparent 12%); }
-.pf.--right { background-image: linear-gradient(to right, rgba(20,26,40,.14), rgba(20,26,40,.04) 5%, transparent 12%); }
+/* hojas: la curva hacia el lomo y el borde exterior apenas sombreados */
+.pf.--left { background-image: linear-gradient(to left, rgba(20,26,40,.24), rgba(20,26,40,.09) 3%, rgba(20,26,40,.03) 9%, transparent 16%), linear-gradient(to right, rgba(20,26,40,.06), transparent 4%); }
+.pf.--right { background-image: linear-gradient(to right, rgba(20,26,40,.24), rgba(20,26,40,.09) 3%, rgba(20,26,40,.03) 9%, transparent 16%), linear-gradient(to left, rgba(20,26,40,.06), transparent 4%); }
+/* el grosor de las hojas que quedan debajo de cada lado */
+.pf.--left:not(.hard) { box-shadow: -1px 1px 0 #e6e1d6, -2px 2px 0 #fbfaf6, -3px 3px 0 #e1dbcf, -4px 4px 0 #f8f6f1, -5px 5px 0 #d9d2c4; }
+.pf.--right:not(.hard) { box-shadow: 1px 1px 0 #e6e1d6, 2px 2px 0 #fbfaf6, 3px 3px 0 #e1dbcf, 4px 4px 0 #f8f6f1, 5px 5px 0 #d9d2c4; }
 .pf .in { position: absolute; inset: 0; padding: 11% 11% 13%; display: flex; flex-direction: column; }
 .pf .in h3 { margin: 0 0 .6em; font-family: var(--serif); font-weight: 600; font-size: calc(var(--pf) * 2.1); line-height: 1.05; color: var(--blue); }
 .pf .in p, .pf .in li { margin: 0 0 .8em; }

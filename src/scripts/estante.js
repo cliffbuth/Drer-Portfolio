@@ -32,14 +32,15 @@ function bookEl(id) {
   const b = BOOKS[id];
   const el = document.createElement('div');
   el.className = 'book'; el.dataset.id = id;
-  el.style.cssText = `--w:${b.w}px;--h:${b.h}px;--d:${b.d}px;--fg:${b.spineFg}`;
+  el.style.cssText = `--w:${b.w}px;--h:${b.h}px;--d:${b.d}px;--fg:${b.spineFg};--bg:${b.spineBg}`;
   el.innerHTML = `
     <div class="spine cloth" style="background-color:${b.spineBg}">${b.note
       ? `<span class="mark" style="margin-top:auto;margin-bottom:auto">D</span>`
       : `<span class="band"></span><span class="t" style="font-size:calc(var(--s) * ${b.w * .42}px)">${b.spine}</span><span class="mark">DE</span>`}</div>
     <div class="side front"><div class="cover cloth ${b.cls}" style="--cw:calc(var(--s) * ${b.d}px);${b.colors}">${b.cover}</div><div class="glare"></div></div>
     <div class="side reverso cloth" style="background-color:${b.spineBg}"></div>
-    <div class="top"></div>`;
+    <div class="top"></div>
+    <div class="fore"></div>`;
   return el;
 }
 const roomEl = document.getElementById('room'), capEl = document.getElementById('cap');
@@ -73,7 +74,7 @@ function lean(slot) {
 function preload(id) { BOOKS[id].pages.forEach(p => { if (p[0] === 'pic') new Image().src = p[1]; }); }
 ORDER.forEach(id => {
   const b = BOOKS[id], slot = document.createElement('div'); slot.className = 'slot'; slot.dataset.id = id;
-  slot.style.cssText = `--w:${b.w}px;--d:${b.d}px`;
+  slot.style.cssText = `--w:${b.w}px;--h:${b.h}px;--d:${b.d}px`;
   const el = bookEl(id);
   el.tabIndex = 0; el.setAttribute('role', 'button'); el.setAttribute('aria-label', `Abrir ${b.tag}`);
   const open = () => { if (!cur) location.hash = 'libro/' + id; };
@@ -84,6 +85,7 @@ ORDER.forEach(id => {
   el.addEventListener('focus', () => { if (el.matches(':focus-visible')) peek(id); });
   el.addEventListener('blur', unpeek);
   slot.appendChild(el);
+  slot.insertAdjacentHTML('afterbegin', '<div class="shadow-w"></div>');
   slot.insertAdjacentHTML('beforeend', '<div class="shadow-b"></div>');
   items.appendChild(slot);
 });
