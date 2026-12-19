@@ -7,5 +7,5 @@ import { defineConfig } from 'astro/config';
 // https://docs.astro.build/en/guides/deploy/github/
 export default defineConfig({
   site: 'https://cliffbuth.github.io',
-  base: '/portafolio/',
+  base: '/Drer-Portfolio/',
 });

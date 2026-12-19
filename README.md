@@ -7,7 +7,7 @@ Portafolio de desarrollo web y sistemas a la medida, hecho con [Astro](https://a
 | Comando           | Qué hace                                         |
 | ----------------- | ------------------------------------------------ |
 | `npm install`     | Instala las dependencias                         |
-| `npm run dev`     | Servidor local en `http://localhost:4321/portafolio/` |
+| `npm run dev`     | Servidor local en `http://localhost:4321/Drer-Portfolio/` |
 | `npm run build`   | Genera el sitio en `dist/`                       |
 | `npm run preview` | Sirve la versión generada                        |
 
