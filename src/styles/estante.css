@@ -96,7 +96,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .spine .mark { font-family: var(--script); color: var(--fg); font-size: calc(var(--s) * 20px); }
 .shadow-b { position: absolute; left: -20%; right: -20%; bottom: calc(var(--s)*-6px); height: calc(var(--s)*14px); background: radial-gradient(ellipse at center, rgba(20,26,40,.42), transparent 70%); pointer-events: none; }
 /* la luz viene de arriba a la izquierda: cada libro deja su sombra en la pared, hacia la derecha */
-.shadow-w { position: absolute; left: 35%; bottom: 0; width: 100%; height: calc(var(--s) * var(--h) * .96); background: linear-gradient(rgba(20,26,40,.05), rgba(20,26,40,.13)); filter: blur(calc(var(--s) * 7px)); border-radius: 4px; transform: skewX(-4deg); transform-origin: 0 100%; pointer-events: none; transition: opacity .55s var(--out); }
+.shadow-w { position: absolute; left: 35%; bottom: 0; width: 100%; height: calc(var(--s) * var(--h) * .96); background: linear-gradient(rgba(20,26,40,.05), rgba(20,26,40,.11)); box-shadow: 0 0 calc(var(--s) * 12px) calc(var(--s) * 5px) rgba(20,26,40,.08);   /* borde difuso sin filter: blur, que se recalcula en cada cuadro */ border-radius: 4px; transform: skewX(-4deg); transform-origin: 0 100%; pointer-events: none; transition: opacity .55s var(--out); }
 .slot.peek .shadow-w { opacity: .55; }
 /* libro fuera del estante: sombra sobre la pared */
 .slot.peek .side.front, .mount .side.front { box-shadow: calc(var(--s) * 10px) calc(var(--s) * 18px) calc(var(--s) * 30px) calc(var(--s) * -4px) rgba(20,26,40,.32), calc(var(--s) * 2px) calc(var(--s) * 4px) calc(var(--s) * 6px) rgba(20,26,40,.16); }

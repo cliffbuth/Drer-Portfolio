@@ -11,6 +11,8 @@
 .veil { position: fixed; inset: 0; z-index: 28; background: var(--white); opacity: 0; pointer-events: none; transition: opacity .55s var(--out); }
 body.presenting .veil { opacity: .86; }
 body.reading .veil { opacity: .95; }
+/* con el libro abierto el estante casi no se ve: cuando termina el velo deja de dibujarse */
+body.reading .room, body.reading .veil { visibility: hidden; transition: visibility 0s .6s; }
 body.presenting .ui { opacity: 0; pointer-events: none; }
 .stage { position: fixed; inset: 0; z-index: 30; overflow-y: auto; overscroll-behavior: contain; }
 .stage[hidden] { display: none; }
@@ -52,7 +54,13 @@ body.reading .stage { cursor: pointer; } body.reading .rbook, body.reading .rctl
 /* ================= el libro abierto ================= */
 .reader { position: fixed; inset: 0; pointer-events: none; }
 .reader[hidden] { display: none; }
-.rbook { position: absolute; pointer-events: auto; transition: transform .9s cubic-bezier(.45,0,.2,1); filter: drop-shadow(0 28px 34px rgba(20,26,40,.22)); }
+.rbook { position: absolute; isolation: isolate; pointer-events: auto; transition: transform .9s cubic-bezier(.45,0,.2,1); }
+/* sombra del libro abierto: una por página, pintada una sola vez detrás de las hojas.
+   (un filter: drop-shadow sobre el libro se recalculaba en cada cuadro del pase de hoja y trababa en GPUs modestas) */
+.rbook::before, .rbook::after { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; width: var(--pw); box-shadow: 0 24px 40px -6px rgba(20,26,40,.24), 0 4px 10px rgba(20,26,40,.08); opacity: 1; transition: opacity .35s; pointer-events: none; }
+.rbook::before { left: 0; } .rbook::after { right: 0; }
+.rbook[data-vista="tapa"]::before, .rbook[data-vista="contra"]::after { opacity: 0; }   /* cerrado solo hay una mitad */
+.rbook.portrait::before { opacity: 0; } .rbook.portrait::after { right: auto; left: calc(50% - var(--pw) / 2); opacity: 1; }
 .rctl { position: absolute; left: 50%; display: flex; align-items: center; gap: 16px; transform: translateX(-50%); font-size: 15px; color: var(--muted); white-space: nowrap; font-variant-numeric: tabular-nums; pointer-events: auto; opacity: 0; transition: opacity .3s; }
 .rctl.on { opacity: 1; }
 .rctl button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid rgba(9,49,141,.35); color: var(--blue); transition: background .2s, opacity .2s; }

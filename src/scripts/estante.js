@@ -276,6 +276,7 @@ function buildReader(id, start = 0) {
   Object.assign(el.style, { left: g.left + 'px', top: g.top + 'px', width: g.bw + 'px', height: g.ph + 'px' });
   el.style.setProperty('--pw', g.pw + 'px');
   el.style.transform = start === 0 ? `translateX(${g.shift}px)` : 'none';
+  el.classList.toggle('portrait', g.portrait);
   el.innerHTML = pagesFor(id);
   el.querySelectorAll('.pf').forEach(p => p.style.setProperty('--pf', Math.max(15, Math.min(18, g.pw * .036)) + 'px'));
   reader.prepend(el);
@@ -283,11 +284,14 @@ function buildReader(id, start = 0) {
   pf = new PageFlip(el, { width: g.pw, height: g.ph, size: 'fixed', showCover: true, usePortrait: g.portrait,
     drawShadow: true, maxShadowOpacity: .45, flippingTime: reduce ? 1 : 900, mobileScrollSupport: false, startPage: start, showPageCorners: !reduce });
   pf.loadFromHTML(el.querySelectorAll('.pf'));
-  pf.on('flip', e => { if (flipWaiter) { flipWaiter(); flipWaiter = null; } syncCount(); el.style.transform = closedShift(e.data); });
-  pf.on('changeState', e => { if (e.data === 'user_fold' || e.data === 'flipping') el.style.transform = 'none'; });
+  pf.on('flip', e => { if (flipWaiter) { flipWaiter(); flipWaiter = null; } syncCount(); el.style.transform = closedShift(e.data); el.dataset.vista = vista(e.data); });
+  pf.on('changeState', e => { if (e.data === 'user_fold' || e.data === 'flipping') { el.style.transform = 'none'; if (!closing) el.dataset.vista = 'abierto'; } });
+  el.dataset.vista = vista(start);
   syncCount();
   return el;
 }
+// qué mitades del libro se ven: la sombra va solo debajo de ellas
+function vista(i) { const n = pf ? pf.getPageCount() : Infinity; return i === 0 ? 'tapa' : i >= n - 1 && !rgeo.portrait ? 'contra' : 'abierto'; }
 // cerrado (portada o contraportada) el libro ocupa media página: se corre para quedar al centro
 function closedShift(i) { const n = pf.getPageCount(); return i === 0 ? `translateX(${rgeo.shift}px)` : i === n - 1 && !rgeo.portrait ? `translateX(${-rgeo.shift}px)` : 'none'; }
 function syncCount() {
@@ -321,16 +325,19 @@ async function openReader() {
   rctl.classList.add('on');
   rnext.focus({ preventScroll: true });
 }
+let closing = false;
 async function closeReader() {
   const id = cur, el = reader.querySelector('.rbook'), g = rgeo;
+  closing = true;
   rctl.classList.remove('on');
   if (pf.getCurrentPageIndex() !== 0) {
     const d = flipDone();
-    pf.flip(0); el.style.transform = `translateX(${g.shift}px)`;
+    pf.flip(0); el.style.transform = `translateX(${g.shift}px)`; el.dataset.vista = 'tapa';
     await d;
   }
   // la tapa cerrada vuelve a ser la portada de la pared
   const m = mount.getBoundingClientRect(), base = mount.style.transform;
+  closing = false;
   mount.style.visibility = ''; pf.destroy(); pf = null; reader.querySelector('.rbook')?.remove(); reader.hidden = true;
   document.body.classList.remove('reading');
   backLink.textContent = '← Volver al estante'; backLink.href = '#';

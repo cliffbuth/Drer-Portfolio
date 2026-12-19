@@ -22,12 +22,13 @@ const V = (x, y, z) => new THREE.Vector3(x, y, z);
 
 /* ---------- escena ---------- */
 const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'low-power' });
-renderer.setPixelRatio(Math.min(2, devicePixelRatio));
+renderer.setPixelRatio(Math.min(1.5, devicePixelRatio));   // más resolución no se nota en un árbol pequeño y cuesta mucho en GPUs integradas
 renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure = 1.08;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.autoUpdate = false;   // la sombra se recalcula cada dos cuadros (ver frame)
 host.appendChild(renderer.domElement);
 
 const scene = new THREE.Scene();
@@ -43,7 +44,7 @@ scene.add(new THREE.HemisphereLight(0xffffff, PINK, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 2.3);
 sun.position.set(-1.4, 7, 4.2);
 sun.castShadow = true;
-sun.shadow.mapSize.set(2048, 2048);
+sun.shadow.mapSize.set(1024, 1024);
 Object.assign(sun.shadow.camera, { left: -2.6, right: 2.6, top: 3.4, bottom: -1, near: 1, far: 16 });
 sun.shadow.bias = -.0004; sun.shadow.normalBias = .02; sun.shadow.radius = 5;
 scene.add(sun);
@@ -279,12 +280,13 @@ host.addEventListener('pointerdown', () => { energy = Math.min(3, energy + 1.4);
 function resize() {
   const w = host.clientWidth, h = host.clientHeight; if (!w || !h) return;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  renderer.shadowMap.needsUpdate = true;
   if (reduce) renderer.render(scene, camera);
 }
 new ResizeObserver(resize).observe(host); resize();
 
 const clock = new THREE.Clock();
-let t = 0, sinceDrop = 0;
+let t = 0, sinceDrop = 0, shadowTick = 0;
 function frame() {
   requestAnimationFrame(frame);
   const dt = Math.min(.05, clock.getDelta());
@@ -301,6 +303,8 @@ function frame() {
   if (sinceDrop > 1 / rate) { sinceDrop = 0; dropPetal(); }
   scene.updateMatrixWorld();
   stepPetals(dt, energy * gustDir);
+  // el árbol apenas se mece: su sombra no necesita rehacerse en todos los cuadros
+  if ((shadowTick = (shadowTick + 1) % 2) === 0) renderer.shadowMap.needsUpdate = true;
   renderer.render(scene, camera);
 }
 if (reduce) renderer.render(scene, camera); else frame();
