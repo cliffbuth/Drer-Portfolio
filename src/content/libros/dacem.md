@@ -2,7 +2,6 @@
 orden: 5
 titulo: DACEM
 etiqueta: DACEM · Red social
-meta: Proyecto en equipo · 2025
 subtitulo: Una red social para compartir fotos
 resumen: Una red social para publicar fotos, seguir a otras personas y conversar por mensajes. Cada imagen se procesa en la nube para generar filtros y etiquetas automáticas.
 contraportada: Conecta, descubre, inspira. Una red social con perfiles, mensajes y fotos que se analizan solas en la nube.
@@ -17,7 +16,6 @@ portada:
   estilo: proyecto
   titulo: DACEM
   lineas: [Conecta, descubre, inspira]
-  pie: Proyecto en equipo · 2025
 ---
 
 #### Qué es

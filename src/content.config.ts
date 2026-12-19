@@ -21,7 +21,8 @@ const libros = defineCollection({
     // nombre corto bajo el estante al asomarse; si falta se usa el título
     nombreCorto: z.string().optional(),
     etiqueta: z.string(),
-    meta: z.string(),
+    // línea sobre el título en la pared; los proyectos no la llevan
+    meta: z.string().default(''),
     subtitulo: z.string().optional(),
     resumen: z.string(),
     contraportada: z.string(),
@@ -41,7 +42,7 @@ const libros = defineCollection({
       estilo: z.enum(['proyecto', 'libreta']),
       titulo: z.string(),
       lineas: z.array(z.string()).default([]),
-      pie: z.string(),
+      pie: z.string().default(''),
     }),
   }),
 });

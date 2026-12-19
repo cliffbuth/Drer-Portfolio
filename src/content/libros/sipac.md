@@ -2,9 +2,8 @@
 orden: 2
 titulo: SIPAC
 etiqueta: SIPAC · Planificación académica
-meta: Proyecto universitario en equipo · 2026
 subtitulo: Planificación académica y carga docente
-resumen: 'Proyecto universitario en un equipo de cuatro: planificación de cursos, salones y carga de docentes, con revisión y aprobación por roles.'
+resumen: 'Un sistema para planificar los cursos, los salones y la carga de los docentes de cada semestre, con revisión y aprobación por roles.'
 contraportada: Planificar un semestre pasaba por correos y hojas de cálculo. SIPAC lo vuelve un flujo con revisión, aprobación e historial.
 stack:
   - { area: Frontend, items: [React, TypeScript, Vite] }
@@ -16,7 +15,6 @@ portada:
   estilo: proyecto
   titulo: SIPAC
   lineas: [Planificación académica, y carga docente]
-  pie: Proyecto universitario
 ---
 
 #### La problemática

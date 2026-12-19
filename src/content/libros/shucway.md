@@ -2,7 +2,6 @@
 orden: 3
 titulo: Shucway
 etiqueta: Shucway · Sistema para un restaurante
-meta: Proyecto en equipo · 2025
 subtitulo: Sitio y sistema de gestión para un restaurante
 resumen: Sitio web y sistema interno para un negocio de shucos y hamburguesas en Guatemala. Ventas, caja, inventario, compras y reportes en un mismo lugar, con permisos para dueño, administración y caja.
 contraportada: Un restaurante necesita saber cada día cuánto vendió, qué hay en bodega y cuánto gastó. Shucway lo pone en una sola pantalla.
@@ -15,7 +14,6 @@ portada:
   estilo: proyecto
   titulo: Shucway
   lineas: [Sitio y sistema para, un restaurante]
-  pie: Proyecto en equipo · 2025
 ---
 
 #### La problemática

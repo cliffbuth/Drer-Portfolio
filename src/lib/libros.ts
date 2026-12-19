@@ -14,7 +14,7 @@ function portadaHTML(p: Portada) {
   // los títulos largos se achican para caber dentro del marco de la portada
   const k = p.estilo === 'libreta' ? null : Math.min(0.26, 1.05 / p.titulo.length).toFixed(3);
   const h3 = k ? `<h3 style="font-size:calc(var(--cw) * ${k})">` : '<h3>';
-  return `${deco}${h3}${esc(p.titulo)}</h3>${orn}${lineas}<small>${esc(p.pie)}</small>`;
+  return `${deco}${h3}${esc(p.titulo)}</h3>${orn}${lineas}${p.pie ? `<small>${esc(p.pie)}</small>` : ''}`;
 }
 
 // El cuerpo en Markdown se parte en páginas por cada `***`.
@@ -42,7 +42,6 @@ export async function datosLibros(base: string, email: string) {
       cls: CLASE[d.portada.estilo], colors: `--cb:${d.lomo.fondo};--ci:${d.lomo.tinta}`, spineBg: d.lomo.fondo, spineFg: d.lomo.tinta, spine: d.lomo.texto,
       tag: d.etiqueta, cover: portadaHTML(d.portada), blurb: d.contraportada,
       meta: d.meta, title: d.titulo, short: d.nombreCorto ?? d.titulo, subtitle: d.subtitulo ?? '', lead: d.resumen,
-      year: d.meta.match(/\d{4}/)?.[0] ?? '',
       stack: d.stack.map(g => ({ area: esc(g.area), items: g.items.map(esc) })),
       note: d.libreta, pages: paginas(rendered?.html ?? '', d.libreta, base),
     };

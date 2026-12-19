@@ -2,7 +2,6 @@
 orden: 1
 titulo: SAS
 etiqueta: SAS · Sistema para una academia de baile
-meta: Sistema a la medida · 2026
 subtitulo: Sistema de gestión para una academia de baile
 resumen: Inscripciones, paquetes de horas, clases, asistencia y pagos de una academia de baile en un solo sistema, con un portal para la administración, otro para maestros y otro para alumnos, y una página pública para atraer alumnos nuevos.
 contraportada: Una academia de baile llevaba inscripciones, clases y pagos en hojas sueltas. SAS los junta en un solo sistema, con un portal para cada quien.
@@ -16,7 +15,6 @@ portada:
   estilo: proyecto
   titulo: SAS
   lineas: [Sistema de gestión para, una academia de baile]
-  pie: Dilan Escobar · 2026
 ---
 
 #### La problemática

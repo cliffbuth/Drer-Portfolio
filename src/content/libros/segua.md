@@ -2,7 +2,6 @@
 orden: 4
 titulo: SEGUA
 etiqueta: SEGUA · Lengua de Señas de Guatemala
-meta: Proyecto en equipo · 2026
 subtitulo: Aprender Lengua de Señas de Guatemala
 resumen: Una app para aprender Lengua de Señas de Guatemala. Escribes una palabra o una frase y te muestra su seña; además tiene un diccionario por temas y juegos para practicar.
 contraportada: Escribe cómo se dice algo y SEGUA te enseña la seña. Un asistente con inteligencia artificial y una base de conocimiento en Prolog.
@@ -16,7 +15,6 @@ portada:
   estilo: proyecto
   titulo: SEGUA
   lineas: [Aprender Lengua de Señas, de Guatemala]
-  pie: Proyecto en equipo · 2026
 ---
 
 #### Qué es
