@@ -22,3 +22,7 @@ pnpm-debug.log*
 
 # jetbrains setting folder
 .idea/
+
+# herramientas de diseño instaladas localmente (se reinstalan, no van al repo)
+.claude/skills/
+.taste-skill/
