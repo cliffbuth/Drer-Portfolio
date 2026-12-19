@@ -2,17 +2,16 @@
 import Base from '../layouts/Base.astro';
 import Hero from '../components/Hero.astro';
 import Servicios from '../components/Servicios.astro';
-import Proyectos from '../components/Proyectos.astro';
+import Trabajo from '../components/Trabajo.astro';
 import Proceso from '../components/Proceso.astro';
-import Stack from '../components/Stack.astro';
-import Contacto from '../components/Contacto.astro';
+import Herramientas from '../components/Herramientas.astro';
+import '../styles/global.css';
 ---
 
-<Base>
+<Base momentos={['pinned-chapters', 'picture-develops']}>
   <Hero />
   <Servicios />
-  <Proyectos />
+  <Trabajo />
   <Proceso />
-  <Stack />
-  <Contacto />
+  <Herramientas />
 </Base>

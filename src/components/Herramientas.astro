@@ -1,0 +1,29 @@
+---
+import { herramientas } from '../config';
+
+const base = import.meta.env.BASE_URL;
+---
+
+<section class="section ground-surface" id="herramientas" aria-labelledby="herramientas-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="herramientas-h">Con qué trabajo</h2>
+      <p>Elijo la herramienta según el proyecto. Estas son las de SAS, SIPAC y este sitio.</p>
+    </div>
+    <ul class="herramientas fill">
+      {
+        herramientas.map((h) => (
+          <li class="herramienta">
+            <img
+              class:list={['ic', { 'ic-wide': h.ancho, 'ic-ink': h.ancho || h.id === 'github' }]}
+              data-icon={h.id}
+              src={`${base}assets/icons/${h.id}.svg`}
+              alt={h.ancho ? h.nombre : ''}
+            />
+            {!h.ancho && <span>{h.nombre}</span>}
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>

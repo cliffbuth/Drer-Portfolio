@@ -1,50 +1,67 @@
 ---
-import { sitio } from '../config';
+import { sitio, accion } from '../config';
+
+const base = import.meta.env.BASE_URL;
 const anio = new Date().getFullYear();
+const enPortada = Astro.url.pathname === base || Astro.url.pathname === base.replace(/\/$/, '');
+const ir = (id: string) => (enPortada ? `#${id}` : `${base}#${id}`);
 ---
 
-<footer class="pie">
-  <div class="contenedor pie__fila">
-    <span>© {anio} {sitio.nombreCompleto}</span>
-    <ul>
-      {
-        sitio.redes.map((r) => (
-          <li>
-            <a href={r.url} target="_blank" rel="noopener">
-              {r.nombre}
-            </a>
-          </li>
-        ))
-      }
-    </ul>
+<footer class="footer closing" id="contacto" aria-labelledby="close-h">
+  <div class="wrap">
+    <div class="closing__cta close--type">
+      <div class="section-head">
+        <h2 id="close-h">Cotización para tu proyecto</h2>
+        <p>Escríbeme qué necesitas, para quién es y para cuándo. Te respondo con una propuesta clara y un precio.</p>
+      </div>
+      <a class="btn btn--primary btn--xl btn--wide" href={accion.href}
+        >{accion.texto}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
+          ><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"></path></svg
+        ></a
+      >
+    </div>
+    <div class="closing__links">
+      <div class="grid">
+        <div class="span-6 stack-4">
+          <a class="nav__logo" href={enPortada ? '#top' : base}>{sitio.nombre}</a>
+          <p class="footer__lede">Desarrollador web. Sitios y sistemas a la medida para pequeñas y medianas empresas.</p>
+        </div>
+        <div class="span-2 start-7 footer__col">
+          <h3>Página</h3>
+          <ul>
+            <li><a href={ir('servicios')}>Servicios</a></li>
+            <li><a href={ir('trabajo')}>Trabajo</a></li>
+            <li><a href={ir('proceso')}>Proceso</a></li>
+            <li><a href={ir('herramientas')}>Herramientas</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Proyectos</h3>
+          <ul>
+            <li><a href={`${base}proyectos/sas/`}>SAS</a></li>
+            <li><a href={`${base}proyectos/sipac/`}>SIPAC</a></li>
+          </ul>
+        </div>
+        <div class="span-2 footer__col">
+          <h3>Contacto</h3>
+          <ul>
+            <li><a href={`mailto:${sitio.email}`}>Correo</a></li>
+            {
+              sitio.redes.map((r) => (
+                <li>
+                  <a href={r.url} target="_blank" rel="noopener">
+                    {r.nombre}
+                  </a>
+                </li>
+              ))
+            }
+          </ul>
+        </div>
+      </div>
+      <div class="footer__legal">
+        <span>&copy; {anio} {sitio.nombreCompleto}</span>
+        <span>Los nombres y logos de productos son marcas de sus dueños.</span>
+      </div>
+    </div>
   </div>
 </footer>
-
-<style>
-  .pie {
-    border-top: 1px solid var(--line);
-    padding-block: 2rem;
-    font-family: var(--mono);
-    font-size: 0.78rem;
-    color: var(--muted);
-  }
-  .pie__fila {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-  ul {
-    display: flex;
-    gap: 1.25rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  a {
-    text-decoration: none;
-  }
-  a:hover {
-    color: var(--text);
-  }
-</style>

@@ -1,154 +1,50 @@
 ---
 import Credencial from './Credencial.astro';
-import { sitio } from '../config';
+import { sitio, accion } from '../config';
+
+const base = import.meta.env.BASE_URL;
 ---
 
-<section class="hero">
-  <div class="contenedor hero__grid">
-    <div class="hero__texto">
-      {
-        sitio.disponible && (
-          <p class="hero__estado etiqueta">
-            <span class="punto" aria-hidden="true" /> Disponible para nuevos proyectos
-          </p>
-        )
-      }
-      <h1 class="hero__titulo">
-        Webs y sistemas
-        <span class="serif">a la medida</span>
-        <span class="hero__tenue">para tu empresa.</span>
-      </h1>
-      <p class="hero__desc">{sitio.descripcion}</p>
-      <div class="hero__acciones">
-        <a class="boton boton--primario" href="#proyectos">Ver proyectos</a>
-        <a class="boton" href="#contacto">Cotizar un proyecto <span aria-hidden="true">↗</span></a>
-      </div>
-      <p class="hero__meta etiqueta">
-        <span>{sitio.nombreCompleto}</span>
+<section class="hero hero--split" data-enter aria-labelledby="hero-h">
+  <div class="wrap">
+    <div class="hero-text grid hero__grid">
+      <div class="hero__text span-5">
         {
-          sitio.ubicacion && (
-            <>
-              <span aria-hidden="true">/</span>
-              <span>{sitio.ubicacion}</span>
-            </>
+          sitio.disponible && (
+            <p class="hero__kicker">
+              <span class="dot" aria-hidden="true" />
+              Acepto proyectos nuevos
+            </p>
           )
         }
-      </p>
+        <h1 id="hero-h">Webs y sistemas a la medida para pymes</h1>
+        <p class="hero__lead">
+          Sitios para tu empresa y sistemas internos para pagos, citas, inventario o reportes. El último, SAS, lleva las
+          clases, los pagos y 26 reportes de una academia de baile.
+        </p>
+        <div class="btn-row">
+          <a class="btn btn--primary" href={accion.href}
+            >{accion.texto}<svg class="m-arrow" viewBox="0 0 12 12" aria-hidden="true"
+              ><path class="m-arrow__stem" d="M1 6h8"></path><path class="m-arrow__head" d="M4.5 2.5 8 6l-3.5 3.5"
+              ></path></svg
+            ></a
+          >
+          <a class="btn btn--secondary" href="#trabajo">Ver proyectos</a>
+        </div>
+      </div>
+      <div class="hero__media span-6 start-7">
+        <img
+          src={`${base}img/sas-calendario.webp`}
+          alt="Calendario de diciembre en SAS, el sistema de una academia de baile, con las clases de cada día"
+          width="1600"
+          height="900"
+          style="--ly-pos: 78% 40%"
+          fetchpriority="high"
+          data-source="client"
+          data-subject="captura de SAS"
+        />
+        <Credencial />
+      </div>
     </div>
-
-    <Credencial />
   </div>
-  <a class="hero__scroll etiqueta" href="#servicios">Scroll ↓</a>
 </section>
-
-<style>
-  .hero {
-    position: relative;
-    min-height: 100svh;
-    display: flex;
-    align-items: center;
-    padding-block: 8rem 5rem;
-    overflow: hidden;
-  }
-
-  .hero::after {
-    content: '';
-    position: absolute;
-    width: 46rem;
-    height: 46rem;
-    right: -14rem;
-    top: -10rem;
-    border-radius: 50%;
-    background: radial-gradient(circle, rgba(255, 106, 61, 0.16), transparent 65%);
-    pointer-events: none;
-    z-index: -1;
-  }
-
-  .hero__grid {
-    display: grid;
-    grid-template-columns: 1.35fr 1fr;
-    align-items: center;
-    gap: 3rem;
-  }
-
-  .hero__estado {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.6rem;
-    margin: 0 0 1.5rem;
-  }
-
-  .punto {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: #5ee08a;
-    box-shadow: 0 0 0 0 rgba(94, 224, 138, 0.6);
-    animation: latido 2.2s infinite;
-  }
-
-  @keyframes latido {
-    70% {
-      box-shadow: 0 0 0 10px rgba(94, 224, 138, 0);
-    }
-    100% {
-      box-shadow: 0 0 0 0 rgba(94, 224, 138, 0);
-    }
-  }
-
-  .hero__titulo {
-    font-size: clamp(2.9rem, 7.4vw, 6.25rem);
-    line-height: 0.95;
-    letter-spacing: -0.045em;
-    font-weight: 500;
-    margin: 0;
-  }
-
-  .hero__titulo .serif {
-    display: block;
-    color: var(--accent);
-    font-size: 1.08em;
-    line-height: 1;
-  }
-
-  .hero__tenue {
-    display: block;
-    color: var(--muted);
-  }
-
-  .hero__desc {
-    max-width: 34rem;
-    margin: 1.75rem 0 2rem;
-    font-size: 1.1rem;
-    color: #c9c7cf;
-  }
-
-  .hero__acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-  }
-
-  .hero__meta {
-    display: flex;
-    gap: 0.75rem;
-    margin-top: 2.5rem;
-  }
-
-  .hero__scroll {
-    position: absolute;
-    left: 50%;
-    bottom: 1.75rem;
-    transform: translateX(-50%);
-    text-decoration: none;
-  }
-
-  @media (max-width: 900px) {
-    .hero__grid {
-      grid-template-columns: 1fr;
-    }
-    .hero {
-      padding-top: 7rem;
-    }
-  }
-</style>

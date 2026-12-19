@@ -1,0 +1,81 @@
+---
+const base = import.meta.env.BASE_URL;
+
+const casos = [
+  {
+    id: 'sas',
+    titulo: 'SAS, sistema para una academia de baile',
+    texto:
+      'Inscripciones, paquetes de horas, clases, asistencia y pagos en un solo sistema, con un portal para la administración, otro para maestros y otro para alumnos.',
+    datos: ['Pagos con tarjeta y transferencia, en quetzales', '26 reportes con exportación a PDF y CSV', 'React, Supabase y PostgreSQL'],
+    imagen: 'img/sas-reportes.webp',
+    alt: 'Reporte de ventas por paquete en SAS, con gráfica circular y filtros por periodo',
+    ancho: 1600,
+    alto: 1000,
+    momento: true,
+  },
+  {
+    id: 'sipac',
+    titulo: 'SIPAC, planificación académica para una universidad',
+    texto:
+      'Proyecto universitario en un equipo de cuatro: planificación de cursos, salones y carga de docentes, con revisión y aprobación por roles.',
+    datos: ['Bandeja de planificaciones y su historial', 'Reportes por ciclo, curso y salón', 'React, Express y PostgreSQL'],
+    imagen: 'img/sipac-reportes.webp',
+    alt: 'Pantalla de reportes de SIPAC con catálogos de salones, ciclos, cursos y bloques horarios',
+    ancho: 1600,
+    alto: 934,
+    momento: false,
+  },
+];
+---
+
+<section class="section g2" id="trabajo" aria-labelledby="trabajo-h">
+  <div class="wrap">
+    {
+      casos.map((c, i) => (
+        <div class="group caso">
+          {i === 0 && (
+            <div class="section-head">
+              <h2 id="trabajo-h">Proyectos recientes</h2>
+            </div>
+          )}
+          <div class="grid grid--top">
+            <div class="span-5 stack-4">
+              <h3>{c.titulo}</h3>
+              <p>{c.texto}</p>
+              <ul class="rows rows--spec">
+                {c.datos.map((d) => (
+                  <li>
+                    <span class="rows__name">{d}</span>
+                  </li>
+                ))}
+              </ul>
+              <p>
+                <a class="link" href={`${base}proyectos/${c.id}/`}>
+                  Ver el caso de {c.id.toUpperCase()}
+                </a>
+              </p>
+            </div>
+            <a
+              class="caso__captura span-6 start-7"
+              href={`${base}proyectos/${c.id}/`}
+              aria-label={`Ver el caso de ${c.id.toUpperCase()}`}
+            >
+              <figure class="develop" data-moment={c.momento ? 'picture-develops' : undefined}>
+                <img
+                  src={`${base}${c.imagen}`}
+                  alt={c.alt}
+                  width={c.ancho}
+                  height={c.alto}
+                  loading="lazy"
+                  data-source="client"
+                  data-subject={`captura de ${c.id.toUpperCase()}`}
+                />
+              </figure>
+            </a>
+          </div>
+        </div>
+      ))
+    }
+  </div>
+</section>

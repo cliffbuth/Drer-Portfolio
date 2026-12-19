@@ -1,105 +1,37 @@
 ---
 import { servicios } from '../config';
+
+const base = import.meta.env.BASE_URL;
 ---
 
-<section class="seccion" id="servicios">
-  <div class="contenedor">
-    <div class="encabezado revelar">
-      <span class="etiqueta">01 / Servicios</span>
-      <h2 class="titulo-seccion">
-        Lo que puedo <span class="serif">construir</span> para ti
-      </h2>
+<section class="section" id="servicios" aria-labelledby="servicios-h">
+  <div class="wrap">
+    <div class="section-head">
+      <h2 id="servicios-h">Lo que construyo para tu negocio</h2>
+      <p>Hago cada proyecto de principio a fin: hablas siempre con quien lo construye.</p>
     </div>
-
-    <ul class="servicios">
-      {
-        servicios.map((s) => (
-          <li class="servicio revelar">
-            <span class="servicio__num etiqueta">{s.numero}</span>
-            <h3 class="servicio__titulo">{s.titulo}</h3>
-            <p class="servicio__texto">{s.texto}</p>
-            <ul class="servicio__puntos">
-              {s.puntos.map((p) => (
-                <li class="chip">{p}</li>
-              ))}
-            </ul>
-          </li>
-        ))
-      }
-    </ul>
+    <div class="grid grid--top fill">
+      <ul class="rows span-6">
+        {
+          servicios.map((s) => (
+            <li>
+              <span class="rows__name">{s.titulo}</span>
+              <p>{s.texto}</p>
+            </li>
+          ))
+        }
+      </ul>
+      <figure class="telefono frame span-6 start-7">
+        <img
+          src={`${base}img/sas-movil-inicio.webp`}
+          alt="Inicio de SAS en el teléfono de un maestro: clases de hoy y asistencias por registrar"
+          width="760"
+          height="1066"
+          loading="lazy"
+          data-source="client"
+          data-subject="captura de SAS en teléfono"
+        />
+      </figure>
+    </div>
   </div>
 </section>
-
-<style>
-  .encabezado {
-    margin-bottom: 3.5rem;
-  }
-
-  .servicios {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    border-top: 1px solid var(--line);
-    border-left: 1px solid var(--line);
-  }
-
-  .servicio {
-    position: relative;
-    padding: 2.25rem 2rem 2rem;
-    border-right: 1px solid var(--line);
-    border-bottom: 1px solid var(--line);
-    transition: background 0.3s;
-  }
-
-  .servicio:hover {
-    background: var(--surface);
-  }
-
-  .servicio::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    height: 2px;
-    width: 0;
-    background: var(--accent);
-    transition: width 0.4s ease;
-  }
-
-  .servicio:hover::before {
-    width: 100%;
-  }
-
-  .servicio__titulo {
-    font-size: 1.6rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
-    margin: 1.25rem 0 0.75rem;
-  }
-
-  .servicio__texto {
-    color: var(--muted);
-    margin: 0 0 1.5rem;
-    max-width: 30rem;
-  }
-
-  .servicio__puntos {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.4rem;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  @media (max-width: 760px) {
-    .servicios {
-      grid-template-columns: 1fr;
-    }
-    .servicio {
-      padding: 1.75rem 1.25rem;
-    }
-  }
-</style>

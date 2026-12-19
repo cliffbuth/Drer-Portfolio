@@ -2,40 +2,28 @@
 import { sitio } from '../config';
 ---
 
+<!-- La credencial cuelga de su cinta sobre la captura del hero. Se balancea al cargar y se puede arrastrar. -->
 <div class="credencial" data-credencial>
   <div class="credencial__pendulo" data-pendulo>
-    <div class="credencial__cinta" aria-hidden="true">
-      <span>{sitio.nombre} · {sitio.rol} · {sitio.nombre} · {sitio.rol} ·</span>
-    </div>
+    <div class="credencial__cinta" aria-hidden="true"></div>
     <div class="credencial__broche" aria-hidden="true"></div>
-    <article class="credencial__tarjeta" aria-label={`Credencial de ${sitio.nombre}`}>
-      <header class="credencial__cabecera etiqueta">
-        <span>ID · 2026</span>
-        <span>{sitio.disponible ? 'Disponible' : 'Ocupado'}</span>
-      </header>
+    <div class="credencial__tarjeta" role="img" aria-label={`Credencial de ${sitio.nombre}, ${sitio.rol}`}>
       <div class="credencial__foto">
-        <!-- Reemplaza este bloque por <img src="/foto.jpg" alt="..."> cuando tengas tu foto -->
-        <span class="serif">{sitio.iniciales}</span>
+        <!-- Archivo del cliente: su foto. Reemplaza el span por <img src=".../img/dilan.webp" alt="Dilan Escobar"> -->
+        <span aria-hidden="true">{sitio.iniciales}</span>
       </div>
-      <div class="credencial__datos">
-        <p class="credencial__nombre">{sitio.nombre}</p>
-        <p class="credencial__rol serif">{sitio.rol}</p>
-      </div>
-      <footer class="credencial__pie etiqueta">
-        <span>Webs</span><span>Sistemas</span><span>APIs</span>
-      </footer>
-    </article>
+      <p class="credencial__nombre">{sitio.nombre}</p>
+      <p class="credencial__rol">{sitio.rol}</p>
+    </div>
   </div>
-  <p class="credencial__ayuda etiqueta" aria-hidden="true">Arrástrala ↔</p>
 </div>
 
 <style>
   .credencial {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    margin-top: -27rem;
+    position: absolute;
+    top: 0;
+    left: var(--s-6);
+    z-index: 2;
     user-select: none;
   }
 
@@ -44,7 +32,6 @@ import { sitio } from '../config';
     flex-direction: column;
     align-items: center;
     transform-origin: 50% 0;
-    will-change: transform;
     cursor: grab;
     touch-action: none;
   }
@@ -54,147 +41,93 @@ import { sitio } from '../config';
   }
 
   .credencial__cinta {
-    width: 2.1rem;
-    height: 22rem;
+    width: 28px;
+    height: 160px;
     background: var(--accent);
-    overflow: hidden;
-    display: flex;
-    justify-content: center;
-    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.12);
-  }
-
-  .credencial__cinta span {
-    writing-mode: vertical-rl;
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #1a0d08;
-    white-space: nowrap;
-    padding-top: 0.5rem;
   }
 
   .credencial__broche {
-    width: 2.6rem;
-    height: 1.4rem;
+    width: 34px;
+    height: 16px;
     margin-top: -2px;
-    border: 3px solid #b9b7c0;
-    border-top: none;
-    border-radius: 0 0 0.8rem 0.8rem;
+    border: 3px solid var(--ink);
+    border-top: 0;
+    border-radius: 0 0 10px 10px;
   }
 
   .credencial__tarjeta {
-    width: min(19rem, 78vw);
-    margin-top: -0.4rem;
-    padding: 1rem;
-    border-radius: 1.25rem;
-    background:
-      linear-gradient(160deg, rgba(255, 255, 255, 0.08), transparent 40%),
-      var(--surface);
-    border: 1px solid var(--line-strong);
-    box-shadow:
-      0 30px 60px rgba(0, 0, 0, 0.45),
-      inset 0 1px 0 rgba(255, 255, 255, 0.08);
-    position: relative;
-  }
-
-  .credencial__tarjeta::before {
-    content: '';
-    position: absolute;
-    top: 0.6rem;
-    left: 50%;
-    width: 2.6rem;
-    height: 0.45rem;
-    transform: translateX(-50%);
-    border-radius: 999px;
+    width: 220px;
+    margin-top: -4px;
+    padding: var(--s-4);
+    border-radius: var(--r-md);
     background: var(--bg);
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.6);
-  }
-
-  .credencial__cabecera,
-  .credencial__pie {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.62rem;
-  }
-
-  .credencial__cabecera {
-    margin-top: 0.8rem;
+    border: 1px solid var(--line);
   }
 
   .credencial__foto {
-    margin-top: 0.8rem;
-    aspect-ratio: 4 / 4.2;
-    border-radius: 0.85rem;
+    aspect-ratio: 1;
+    border-radius: var(--r-sm);
+    background: var(--p-surface);
     display: grid;
     place-items: center;
-    background:
-      radial-gradient(circle at 30% 20%, rgba(255, 106, 61, 0.45), transparent 55%),
-      radial-gradient(circle at 80% 90%, rgba(124, 156, 255, 0.35), transparent 55%),
-      var(--surface-2);
-    border: 1px solid var(--line);
     overflow: hidden;
   }
 
   .credencial__foto span {
-    font-size: 6rem;
+    font-family: var(--font-display);
+    font-size: 88px;
     line-height: 1;
-  }
-
-  .credencial__datos {
-    padding: 1rem 0.25rem 0.75rem;
+    letter-spacing: -0.04em;
+    color: var(--ink);
   }
 
   .credencial__nombre {
-    margin: 0;
-    font-size: 1.35rem;
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    margin: var(--s-4) 0 0;
+    font-family: var(--font-display);
+    font-size: var(--t-lead);
+    line-height: 1.2;
   }
 
   .credencial__rol {
-    margin: 0;
-    font-size: 1.15rem;
-    color: var(--accent);
+    margin: var(--s-1) 0 0;
+    font-size: var(--t-small);
+    color: var(--muted);
   }
 
-  .credencial__pie {
-    border-top: 1px dashed var(--line-strong);
-    padding: 0.75rem 0.25rem 0.1rem;
-  }
-
-  .credencial__ayuda {
-    margin-top: 1.5rem;
-    font-size: 0.65rem;
-    opacity: 0.7;
-  }
-
-  @media (max-width: 900px) {
-    .credencial {
-      margin-top: 0;
-    }
+  @media (max-width: 1023px) {
     .credencial__cinta {
-      height: 5rem;
+      height: 56px;
+    }
+    .credencial__tarjeta {
+      width: 150px;
+      padding: var(--s-3);
+    }
+    .credencial__foto span {
+      font-size: 56px;
+    }
+    .credencial__nombre {
+      font-size: var(--t-body);
     }
   }
 </style>
 
 <script>
-  // Péndulo con resorte: se balancea al cargar y al arrastrarlo.
+  // Péndulo con resorte: se balancea al cargar y al arrastrarlo; en reposo no usa el procesador.
   const pendulo = document.querySelector<HTMLElement>('[data-pendulo]');
   const reducir = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   if (pendulo && !reducir) {
-    let angulo = 14;
+    let angulo = 10;
     let velocidad = 0;
     let arrastrando = false;
     let inicioX = 0;
     let anguloInicio = 0;
     let ultimoX = 0;
+    let corriendo = false;
 
     const rigidez = 0.035;
-    const friccion = 0.955;
-    const maximo = 55;
+    const friccion = 0.95;
+    const maximo = 40;
 
     const pintar = () => {
       pendulo.style.transform = `rotate(${angulo.toFixed(2)}deg)`;
@@ -205,9 +138,21 @@ import { sitio } from '../config';
         velocidad += -angulo * rigidez;
         velocidad *= friccion;
         angulo += velocidad;
-        if (Math.abs(angulo) < 0.01 && Math.abs(velocidad) < 0.01) angulo = 0;
+        if (Math.abs(angulo) < 0.01 && Math.abs(velocidad) < 0.01) {
+          angulo = 0;
+          velocidad = 0;
+          pintar();
+          corriendo = false;
+          return;
+        }
       }
       pintar();
+      requestAnimationFrame(ciclo);
+    };
+
+    const arrancar = () => {
+      if (corriendo) return;
+      corriendo = true;
       requestAnimationFrame(ciclo);
     };
 
@@ -216,6 +161,7 @@ import { sitio } from '../config';
       inicioX = ultimoX = e.clientX;
       anguloInicio = angulo;
       velocidad = 0;
+      arrancar();
       pendulo.setPointerCapture(e.pointerId);
       pendulo.classList.add('arrastrando');
     });
@@ -235,6 +181,7 @@ import { sitio } from '../config';
     pendulo.addEventListener('pointerup', soltar);
     pendulo.addEventListener('pointercancel', soltar);
 
-    requestAnimationFrame(ciclo);
+    pintar();
+    setTimeout(arrancar, 600);
   }
 </script>

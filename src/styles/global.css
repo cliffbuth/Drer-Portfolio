@@ -1,174 +1,120 @@
-:root {
-  --bg: #0b0b0d;
-  --surface: #131317;
-  --surface-2: #1a1a1f;
-  --line: rgba(255, 255, 255, 0.08);
-  --line-strong: rgba(255, 255, 255, 0.16);
-  --text: #f1efe9;
-  --muted: #8d8b94;
-  --accent: #ff6a3d;
+/*
+ * CSS de la página: solo lo que va dentro de un visual y el kit no trae.
+ * Todo lo demás (rejilla, tipos, botones, nav, secciones) viene de public/assets/system.css.
+ */
 
-  --serif: 'Instrument Serif', Georgia, serif;
-  --sans: 'Geist', system-ui, -apple-system, sans-serif;
-  --mono: 'Geist Mono', ui-monospace, monospace;
-
-  --max: 1200px;
-  --pad: clamp(1.25rem, 4vw, 2.5rem);
-  --radius: 18px;
-}
-
-*,
-*::before,
-*::after {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-  scroll-padding-top: 6rem;
-}
-
-body {
+/* Servicios: la captura del teléfono sobre el acero de la paleta */
+.telefono {
   margin: 0;
-  background: var(--bg);
-  color: var(--text);
-  font-family: var(--sans);
-  font-size: 1rem;
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
+  height: 100%;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--s-7) var(--s-7) 0;
+  background: var(--p-surface);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+}
+.telefono > img {
+  width: min(320px, 100%);
+  align-self: end;
+  border-radius: 28px 28px 0 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
 }
 
-/* Cuadrícula sutil de fondo */
-body::before {
-  content: '';
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  background-image:
-    linear-gradient(var(--line) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: radial-gradient(ellipse 80% 60% at 50% 0%, #000 30%, transparent 80%);
-  opacity: 0.55;
-}
-
-img {
-  max-width: 100%;
+/* Trabajo: cada captura es un enlace a su caso; la de SAS se revela al entrar (picture-develops) */
+.caso__captura {
   display: block;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--line);
 }
-
-a {
-  color: inherit;
+.develop {
+  margin: 0;
+  height: min(520px, var(--ly-fit, 520px));
+  overflow: hidden;
 }
-
-::selection {
-  background: var(--accent);
-  color: #111;
+.develop > img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 0 0;
 }
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 6px;
+#trabajo h3 {
+  font-size: var(--t-h3);
+  font-family: var(--font-display);
+  font-weight: var(--display-weight);
+  letter-spacing: -0.02em;
+  line-height: 1.15;
 }
-
-.contenedor {
-  width: min(100% - 2 * var(--pad), var(--max));
-  margin-inline: auto;
-}
-
-.seccion {
-  padding-block: clamp(5rem, 12vw, 9rem);
-}
-
-.etiqueta {
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--muted);
-}
-
-.titulo-seccion {
-  font-size: clamp(2.25rem, 5.5vw, 4rem);
-  line-height: 1.02;
-  letter-spacing: -0.03em;
-  font-weight: 500;
-  margin: 0.75rem 0 0;
-  text-wrap: balance;
-}
-
-.serif {
-  font-family: var(--serif);
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.01em;
-}
-
-.boton {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.8rem 1.3rem;
-  border-radius: 999px;
-  border: 1px solid var(--line-strong);
-  font-size: 0.95rem;
-  font-weight: 500;
-  text-decoration: none;
-  transition: background 0.2s, color 0.2s, border-color 0.2s, transform 0.2s;
-}
-
-.boton:hover {
-  border-color: var(--text);
-}
-
-.boton--primario {
-  background: var(--text);
-  color: var(--bg);
-  border-color: var(--text);
-}
-
-.boton--primario:hover {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #111;
-}
-
-.chip {
-  display: inline-block;
-  font-family: var(--mono);
-  font-size: 0.72rem;
-  padding: 0.3rem 0.6rem;
-  border: 1px solid var(--line-strong);
-  border-radius: 999px;
-  color: var(--muted);
-}
-
-/* Aparición al hacer scroll */
-.revelar {
-  opacity: 0;
-  transform: translateY(24px);
-  transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.7, 0.2, 1);
-}
-
-.revelar.visible {
-  opacity: 1;
-  transform: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
+@media (max-width: 1023px) {
+  .develop {
+    height: auto;
+    aspect-ratio: 16 / 10;
   }
-  .revelar {
-    opacity: 1;
-    transform: none;
-    transition: none;
+  .caso__captura {
+    margin-top: var(--s-6);
   }
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
+}
+
+/* Proceso: la captura del teléfono va entera, sobre el acero */
+.mo-pc__visual--telefono {
+  background: var(--p-surface);
+}
+[data-moment='pinned-chapters'] .mo-pc__visual--telefono > img {
+  object-fit: contain;
+  padding: var(--s-5) 0 0;
+}
+
+/* Herramientas: logos reales en su color, cinco por fila */
+.herramientas {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--gutter);
+  align-content: start;
+}
+.herramienta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--s-5);
+  height: 200px;
+  padding: var(--s-6);
+  border-radius: var(--r-md);
+  background: var(--p-bg);
+  font-size: var(--t-lead);
+}
+.herramienta > .ic {
+  width: auto;
+  height: 56px;
+}
+.herramienta > .ic-wide {
+  height: auto;
+  width: 160px;
+  margin-block: auto;
+}
+@media (max-width: 1023px) {
+  .herramientas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .herramienta {
+    height: auto;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    padding: var(--s-4);
+    font-size: var(--t-body);
+  }
+  .herramienta > .ic {
+    height: 32px;
+  }
+  .herramienta > .ic-wide {
+    width: 110px;
   }
 }

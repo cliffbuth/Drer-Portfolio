@@ -6,15 +6,14 @@ const proyectos = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/proyectos' }),
   schema: z.object({
     titulo: z.string(),
-    cliente: z.string(),
     resumen: z.string(),
-    categoria: z.enum(['Sitio web', 'Sistema', 'Integración']),
+    tipo: z.string(),
     anio: z.number(),
     tecnologias: z.array(z.string()),
-    resultado: z.string().optional(),
+    imagen: z.string(),
+    alt: z.string(),
     url: z.string().url().optional(),
     repo: z.string().url().optional(),
-    color: z.string().default('#ff6a3d'),
     orden: z.number().default(99),
   }),
 });

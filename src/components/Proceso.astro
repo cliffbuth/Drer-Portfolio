@@ -1,87 +1,30 @@
 ---
 import { proceso } from '../config';
+
+const base = import.meta.env.BASE_URL;
 ---
 
-<section class="seccion" id="proceso">
-  <div class="contenedor">
-    <div class="revelar">
-      <span class="etiqueta">03 / Proceso</span>
-      <h2 class="titulo-seccion">
-        Cómo <span class="serif">trabajamos</span> juntos
-      </h2>
+<!-- pinned-chapters: la sección se sostiene dos pantallas mientras cada paso se abre y su captura cambia -->
+<section class="section" id="proceso" style="--h: 2" data-moment="pinned-chapters" aria-labelledby="proceso-h">
+  <div class="wrap mo-pc__grid">
+    <div class="mo-pc__text">
+      <h2 id="proceso-h">Cómo trabajamos juntos</h2>
+      <ol class="mo-pc__steps">
+        {
+          proceso.map((p, i) => (
+            <li class="mo-pc__step">
+              <h3>
+                {i + 1}. {p.paso}
+              </h3>
+              <p>{p.texto}</p>
+              <figure class:list={['mo-pc__visual', { 'mo-pc__visual--telefono': p.telefono }]}>
+                <img src={`${base}${p.imagen}`} alt={p.alt} loading="lazy" data-source="client" data-subject="captura de SAS" />
+              </figure>
+            </li>
+          ))
+        }
+      </ol>
     </div>
-
-    <ol class="pasos">
-      {
-        proceso.map((p, i) => (
-          <li class="paso revelar" style={`transition-delay:${i * 90}ms`}>
-            <span class="paso__num serif">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="paso__titulo">{p.paso}</h3>
-            <p class="paso__texto">{p.texto}</p>
-          </li>
-        ))
-      }
-    </ol>
+    <div class="mo-pc__visuals frame"></div>
   </div>
 </section>
-
-<style>
-  .pasos {
-    list-style: none;
-    margin: 3.5rem 0 0;
-    padding: 0;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-    counter-reset: paso;
-  }
-
-  .paso {
-    position: relative;
-    padding-top: 1.5rem;
-    border-top: 1px solid var(--line-strong);
-  }
-
-  .paso::before {
-    content: '';
-    position: absolute;
-    top: -5px;
-    left: 0;
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--bg);
-    border: 2px solid var(--accent);
-  }
-
-  .paso__num {
-    font-size: 3rem;
-    line-height: 1;
-    color: var(--accent);
-  }
-
-  .paso__titulo {
-    font-size: 1.3rem;
-    font-weight: 500;
-    margin: 1rem 0 0.5rem;
-  }
-
-  .paso__texto {
-    margin: 0;
-    color: var(--muted);
-    font-size: 0.95rem;
-  }
-
-  @media (max-width: 900px) {
-    .pasos {
-      grid-template-columns: repeat(2, 1fr);
-      row-gap: 2.5rem;
-    }
-  }
-
-  @media (max-width: 520px) {
-    .pasos {
-      grid-template-columns: 1fr;
-    }
-  }
-</style>

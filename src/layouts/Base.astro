@@ -1,5 +1,4 @@
 ---
-import '../styles/global.css';
 import Nav from '../components/Nav.astro';
 import Pie from '../components/Pie.astro';
 import { sitio } from '../config';
@@ -7,66 +6,92 @@ import { sitio } from '../config';
 interface Props {
   titulo?: string;
   descripcion?: string;
+  /** Rutas de módulos de momentos (assets/moments/<id>/moment.js) que usa la página. */
+  momentos?: string[];
 }
 
-const { titulo, descripcion = sitio.descripcion } = Astro.props;
-const tituloCompleto = titulo ? `${titulo} · ${sitio.nombre}` : `${sitio.nombre} · ${sitio.rol}`;
+const { titulo, descripcion = sitio.descripcion, momentos = [] } = Astro.props;
+const tituloCompleto = titulo ? `${titulo} · ${sitio.nombre}` : sitio.titulo;
+const base = import.meta.env.BASE_URL;
+const a = (ruta: string) => `${base}assets/${ruta}`;
+const canonica = new URL(Astro.url.pathname, Astro.site).href;
 ---
 
-<html lang="es">
+<!doctype html>
+<!-- tipo: service · deal: hero split, nav-split, close-type, footer-columns, rhythm surface-pairs,
+     botones block, marca wordmark · momentos: pinned-chapters (#proceso), picture-develops (#trabajo)
+     paleta: la del cliente (F3F4F5, 534859 llevado a 5A4651 fuera del violeta, B2BFCF, ED565D);
+     tipografía bricolage (Bricolage Grotesque / Figtree) -->
+<html lang="es" data-type="service" data-radius="soft" data-buttons="block" data-motion>
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{tituloCompleto}</title>
     <meta name="description" content={descripcion} />
+    <link rel="canonical" href={canonica} />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content={canonica} />
     <meta property="og:title" content={tituloCompleto} />
     <meta property="og:description" content={descripcion} />
-    <meta name="theme-color" content="#0b0b0d" />
-    <link rel="icon" type="image/svg+xml" href={`${import.meta.env.BASE_URL}favicon.svg`} />
+    <meta property="og:image" content={new URL(`${base}share.jpg`, Astro.site).href} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" type="image/svg+xml" href={`${base}favicon.svg`} />
+    <meta name="theme-color" content="#f3f4f5" />
+    <meta name="site-kind" content="other" />
+    <meta name="page-type" content="service" />
+
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@300..700&family=Geist+Mono:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wdth,wght@12..96,75..100,400..700&family=Figtree:wght@400..600&display=swap"
       rel="stylesheet"
     />
+    <link rel="stylesheet" href={a('system.css')} />
+    <link rel="stylesheet" href={a('ui/cards.css')} />
+    <link rel="stylesheet" href={a('motion/motion.css')} />
+    <link rel="stylesheet" href={a('layout/layout.css')} />
+    <link rel="stylesheet" href={a('icons/icon.css')} />
+    {momentos.map((m) => <link rel="stylesheet" href={a(`moments/${m}/moment.css`)} />)}
+    <style is:inline>
+      :root {
+        --p-bg: #f3f4f5; --p-surface: #b2bfcf; --p-ink: #5a4651; --p-muted: #604c57;
+        --p-accent: #ed565d; --p-accent-ink: #111111; --p-action: #ed565d; --p-action-ink: #111111;
+        --p-inv-bg: #5a4651; --p-inv-surface: #64515b; --p-inv-ink: #f3f4f5; --p-inv-muted: #d0cccf;
+        --p-inv-accent: #f3f4f5; --p-inv-accent-ink: #5a4651; --p-inv-action: #f3f4f5; --p-inv-action-ink: #5a4651;
+        --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+        --font-text: "Figtree", system-ui, sans-serif;
+        --display-weight: 400;
+        --display-tracking: -0.03em;
+        --display-tracking-xl: -0.04em;
+        --display-stretch: 96%;
+      }
+    </style>
+    <script is:inline>
+      document.documentElement.classList.add('m-enter');
+      setTimeout(() => document.documentElement.classList.add('m-enter-done'), 700);
+    </script>
+    {
+      momentos.length > 0 && (
+        <>
+          <script is:inline>
+            document.documentElement.classList.add('mo-js');
+            setTimeout(() => document.documentElement.classList.add('mo-safe'), 2500);
+          </script>
+          <link rel="modulepreload" href={a('moments/moments.js')} />
+          <link rel="modulepreload" href={a('moments/lib.js')} />
+          {momentos.map((m) => <link rel="modulepreload" href={a(`moments/${m}/moment.js`)} />)}
+        </>
+      )
+    }
   </head>
   <body>
-    <a class="saltar" href="#contenido">Saltar al contenido</a>
     <Nav />
-    <main id="contenido">
+    <main id="top">
       <slot />
     </main>
     <Pie />
-
-    <script>
-      const observador = new IntersectionObserver(
-        (entradas) => {
-          for (const e of entradas) {
-            if (e.isIntersecting) {
-              e.target.classList.add('visible');
-              observador.unobserve(e.target);
-            }
-          }
-        },
-        { threshold: 0.12 },
-      );
-      document.querySelectorAll('.revelar').forEach((el) => observador.observe(el));
-    </script>
+    <script is:inline type="module" src={a('system.js')}></script>
+    <script is:inline type="module" src={a('motion/motion.js')}></script>
+    <script is:inline type="module" src={a('layout/layout.js')}></script>
   </body>
 </html>
-
-<style>
-  .saltar {
-    position: absolute;
-    left: 1rem;
-    top: -3rem;
-    z-index: 100;
-    background: var(--text);
-    color: var(--bg);
-    padding: 0.5rem 1rem;
-    border-radius: 999px;
-  }
-  .saltar:focus {
-    top: 1rem;
-  }
-</style>
